@@ -79,4 +79,3 @@ def append_frame(previous,current):
     mosaic.y=previous.height-current.height
     mosaic.add(current)
     return mosaic.image
-

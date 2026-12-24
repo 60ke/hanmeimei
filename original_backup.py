@@ -108,27 +108,24 @@ def create(filename,config,folder=None,sections=('base',),data_dir=None):
               'exportedAt':datetime.now(timezone.utc).isoformat(),
               'contents':{'basicSettings':'base' in sections,'serviceConfigurations':'services' in sections,'installedPlugins':'plugins' in sections,'history':'history' in sections,'glossary':'glossary' in sections}}
     notices=[]
-    with tempfile.NamedTemporaryFile(dir=Path(filename).parent,delete=False) as tmp:
-        try:
-            with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr('manifest.json',json.dumps(manifest))
-                if 'base' in sections:archive.writestr('settings.json',json.dumps({'formatVersion':1,'settings':entries},ensure_ascii=False))
-                if 'services' in sections:
-                    from original_service_backup import write as write_services
-                    notices=write_services(archive,folder)
-                if 'plugins' in sections:
-                    from original_plugin_backup import write_plugins
-                    write_plugins(archive,data_dir)
-                if 'history' in sections:
-                    from original_history import write as write_history
-                    write_history(archive,data_dir)
-                if 'glossary' in sections:
-                    from glossary_terms import load
-                    terms=[{'id':str(uuid.uuid4()),'sourceLanguage':native_tag(src),'targetLanguage':native_tag(dst),
-                            'source':word,'target':value,'enabled':on}
-                           for (word,src,dst),(value,on) in load(folder).items()]
-                    archive.writestr('translation-glossary.json',json.dumps({'enabled':config.get('glossary_enabled',True),'entries':terms},ensure_ascii=False))
-            tmp.flush()
-            os.replace(tmp.name,filename)
-        finally:Path(tmp.name).unlink(missing_ok=True)
+    from backup_tools import atomic_file
+    with atomic_file(filename) as tmp:
+        with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('manifest.json',json.dumps(manifest))
+            if 'base' in sections:archive.writestr('settings.json',json.dumps({'formatVersion':1,'settings':entries},ensure_ascii=False))
+            if 'services' in sections:
+                from original_service_backup import write as write_services
+                notices=write_services(archive,folder)
+            if 'plugins' in sections:
+                from original_plugin_backup import write_plugins
+                write_plugins(archive,data_dir)
+            if 'history' in sections:
+                from original_history import write as write_history
+                write_history(archive,data_dir)
+            if 'glossary' in sections:
+                from glossary_terms import load
+                terms=[{'id':str(uuid.uuid4()),'sourceLanguage':native_tag(src),'targetLanguage':native_tag(dst),
+                        'source':word,'target':value,'enabled':on}
+                       for (word,src,dst),(value,on) in load(folder).items()]
+                archive.writestr('translation-glossary.json',json.dumps({'enabled':config.get('glossary_enabled',True),'entries':terms},ensure_ascii=False))
     return notices

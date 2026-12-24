@@ -86,4 +86,5 @@ class WebDAV:
                 fp.flush();os.fsync(fp.fileno())
                 return Path(fp.name)
             except BaseException:
+                fp.close()
                 Path(fp.name).unlink(missing_ok=True);raise

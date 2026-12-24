@@ -74,13 +74,26 @@ def public_speech_settings(value):
         raise ValueError("朗读服务设置无效")
     return {key: value[key] for key in keys if key in value}
 
-def atomic_write(path,data):
-    path=Path(path)
-    path.parent.mkdir(parents=True,mode=0o700,exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as dest:
-        try:
-            dest.write(data);dest.flush();os.fsync(dest.fileno());os.replace(dest.name,path)
-        finally:Path(dest.name).unlink(missing_ok=True)
+from contextlib import contextmanager
+
+@contextmanager
+def atomic_file(path):
+    """Close the staging file before rename or cleanup, as required on Windows."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    tmp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    try:
+        with tmp:
+            yield tmp
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+def atomic_write(path, data):
+    with atomic_file(path) as dest:
+        dest.write(data)
 
 class Backups:
     def __init__(self,config,data):
@@ -92,74 +105,70 @@ class Backups:
         sections=sorted(set(sections))
         if not sections or not set(sections)<=SECTIONS.keys():raise ValueError("请选择备份内容")
         dest=Path(dest)
-        with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as fp:
-            try:
-                with zipfile.ZipFile(fp,"w",compression=zipfile.ZIP_DEFLATED) as archive:
-                    info={"format":"manggo-replica","version":1,"sections":sections}
-                    archive.writestr("manifest.json", json.dumps(info))
-                    if "base" in sections:
-                        path=self.config/"settings.json"
-                        cfg=json.loads(path.read_text()) if path.exists() else {}
-                        archive.writestr("settings.json",json.dumps(public_options(cfg),ensure_ascii=False))
-                    if "services" in sections:
-                        from services_ui import ServiceStore
-                        store = ServiceStore(self.config)
-                        with store.db() as providers:
-                            providers.execute("BEGIN")
-                            rows = [dict(row) for row in providers.execute("SELECT * FROM services ORDER BY name,id")]
-                            options = {row[0]:json.loads(row[1]) for row in providers.execute("SELECT id,payload FROM service_options")}
-                            sequence=[list(row) for row in providers.execute("SELECT purpose,service,ordinal,enabled FROM provider_order ORDER BY purpose,ordinal")]
-                            purposes=dict(providers.execute('SELECT id,purpose FROM service_purposes'))
-                        archive.writestr('service-purposes.json',json.dumps(purposes))
-                        archive.writestr("service-order.json",json.dumps(sequence))
-                        voice_profiles=self.config/"speech-services.sqlite3"
-                        if voice_profiles.is_file():
-                            from speech_service import SpeechStore
-                            archive.writestr("system-voices.json",json.dumps(SpeechStore(self.config).list()))
-                        archive.writestr("service-options.json",json.dumps(options,ensure_ascii=False))
-                        accounts = {}
-                        for row in rows:
-                            if service_account(row["kind"]) and row["model"]:
-                                accounts[row["id"]] = hashlib.sha256(row["model"].encode()).hexdigest()
-                                row["model"] = ""
-                        archive.writestr("services.json",json.dumps(rows,ensure_ascii=False))
-                        archive.writestr("service-accounts.json",json.dumps(accounts))
-                        voice = self.config/"speech-output.json"
-                        if voice.is_file():
-                            archive.writestr("speech-output.json",json.dumps(public_speech_settings(json.loads(voice.read_text()))))
-                    if "glossary" in sections:
-                        path=self.config/"glossary.tsv"
-                        archive.writestr("glossary.tsv",path.read_bytes() if path.exists() else b"")
-                    if "history" in sections:
-                        store=RecordStore(self.data)
-                        with store.connection() as db:
-                            db.execute("BEGIN")
-                            records=db.execute("SELECT id,vocabulary,kind,source,result,time FROM entries ORDER BY id").fetchall()
-                            rows=[r[1:] for r in records]
-                            images={}
-                            original_meta={}
-                            for idx,record in enumerate(records):
-                                meta=db.execute("SELECT original_id,source_language,target_language,metadata,created_at FROM original_history_meta WHERE entry_id=?",(record[0],)).fetchone()
-                                if meta:original_meta[idx]=meta
-                                row=db.execute("SELECT png FROM images WHERE entry_id=?",(record[0],)).fetchone()
-                                if row:
-                                    name=f'history-images/{idx}.png'
-                                    archive.writestr(name,row[0]);images[str(idx)]=name
-                            retention=db.execute("SELECT maximum FROM retention WHERE id=1").fetchone()
-                            options=db.execute("SELECT kind,enabled FROM options").fetchall()
-                        archive.writestr("history.json",json.dumps({"rows":rows,"images":images,"originalMeta":original_meta,"options":options,"retention":retention[0] if retention else None},ensure_ascii=False))
-                    if "plugins" in sections:
-                        catalog=PluginCatalog(self.data);items=[]
-                        with closing(sqlite3.connect(catalog.path)) as db:
-                            for bundle,descriptor in db.execute("SELECT bundle,manifest FROM packages ORDER BY id"):
-                                dialect=json.loads(descriptor).get('_packageDialect')
-                                extension={'bob':'.bobplugin','pot':'.potext'}.get(dialect,'.mplugin')
-                                name="plugins/"+hashlib.sha256(bundle).hexdigest()+extension
-                                archive.writestr(name,bundle);items.append(name)
-                        archive.writestr("plugins.json",json.dumps(items))
-                fp.flush();os.fsync(fp.fileno())
-                os.replace(fp.name,dest)
-            finally:Path(fp.name).unlink(missing_ok=True)
+        with atomic_file(dest) as fp:
+            with zipfile.ZipFile(fp,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+                info={"format":"manggo-replica","version":1,"sections":sections}
+                archive.writestr("manifest.json", json.dumps(info))
+                if "base" in sections:
+                    path=self.config/"settings.json"
+                    cfg=json.loads(path.read_text()) if path.exists() else {}
+                    archive.writestr("settings.json",json.dumps(public_options(cfg),ensure_ascii=False))
+                if "services" in sections:
+                    from services_ui import ServiceStore
+                    store = ServiceStore(self.config)
+                    with store.db() as providers:
+                        providers.execute("BEGIN")
+                        rows = [dict(row) for row in providers.execute("SELECT * FROM services ORDER BY name,id")]
+                        options = {row[0]:json.loads(row[1]) for row in providers.execute("SELECT id,payload FROM service_options")}
+                        sequence=[list(row) for row in providers.execute("SELECT purpose,service,ordinal,enabled FROM provider_order ORDER BY purpose,ordinal")]
+                        purposes=dict(providers.execute('SELECT id,purpose FROM service_purposes'))
+                    archive.writestr('service-purposes.json',json.dumps(purposes))
+                    archive.writestr("service-order.json",json.dumps(sequence))
+                    voice_profiles=self.config/"speech-services.sqlite3"
+                    if voice_profiles.is_file():
+                        from speech_service import SpeechStore
+                        archive.writestr("system-voices.json",json.dumps(SpeechStore(self.config).list()))
+                    archive.writestr("service-options.json",json.dumps(options,ensure_ascii=False))
+                    accounts = {}
+                    for row in rows:
+                        if service_account(row["kind"]) and row["model"]:
+                            accounts[row["id"]] = hashlib.sha256(row["model"].encode()).hexdigest()
+                            row["model"] = ""
+                    archive.writestr("services.json",json.dumps(rows,ensure_ascii=False))
+                    archive.writestr("service-accounts.json",json.dumps(accounts))
+                    voice = self.config/"speech-output.json"
+                    if voice.is_file():
+                        archive.writestr("speech-output.json",json.dumps(public_speech_settings(json.loads(voice.read_text()))))
+                if "glossary" in sections:
+                    path=self.config/"glossary.tsv"
+                    archive.writestr("glossary.tsv",path.read_bytes() if path.exists() else b"")
+                if "history" in sections:
+                    store=RecordStore(self.data)
+                    with store.connection() as db:
+                        db.execute("BEGIN")
+                        records=db.execute("SELECT id,vocabulary,kind,source,result,time FROM entries ORDER BY id").fetchall()
+                        rows=[r[1:] for r in records]
+                        images={}
+                        original_meta={}
+                        for idx,record in enumerate(records):
+                            meta=db.execute("SELECT original_id,source_language,target_language,metadata,created_at FROM original_history_meta WHERE entry_id=?",(record[0],)).fetchone()
+                            if meta:original_meta[idx]=meta
+                            row=db.execute("SELECT png FROM images WHERE entry_id=?",(record[0],)).fetchone()
+                            if row:
+                                name=f'history-images/{idx}.png'
+                                archive.writestr(name,row[0]);images[str(idx)]=name
+                        retention=db.execute("SELECT maximum FROM retention WHERE id=1").fetchone()
+                        options=db.execute("SELECT kind,enabled FROM options").fetchall()
+                    archive.writestr("history.json",json.dumps({"rows":rows,"images":images,"originalMeta":original_meta,"options":options,"retention":retention[0] if retention else None},ensure_ascii=False))
+                if "plugins" in sections:
+                    catalog=PluginCatalog(self.data);items=[]
+                    with closing(sqlite3.connect(catalog.path)) as db:
+                        for bundle,descriptor in db.execute("SELECT bundle,manifest FROM packages ORDER BY id"):
+                            dialect=json.loads(descriptor).get('_packageDialect')
+                            extension={'bob':'.bobplugin','pot':'.potext'}.get(dialect,'.mplugin')
+                            name="plugins/"+hashlib.sha256(bundle).hexdigest()+extension
+                            archive.writestr(name,bundle);items.append(name)
+                    archive.writestr("plugins.json",json.dumps(items))
 
     def snapshot(self,sections):
         self.directory.mkdir(parents=True,exist_ok=True,mode=0o700)
