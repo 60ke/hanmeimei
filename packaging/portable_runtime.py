@@ -1,4 +1,4 @@
-"""Stage relocatable CPython on Windows and macOS. Linux uses distro GI and Python."""
+"""Stage relocatable CPython for AppImage, Windows and macOS."""
 
 from pathlib import Path
 import subprocess
@@ -9,8 +9,8 @@ import tempfile
 
 def prepare(root, arm=False):
     root = Path(root).resolve()
-    if sys.platform not in ("win32", "darwin"):
-        raise SystemExit("Only Windows and macOS require the bundled interpreter")
+    if sys.platform not in ("win32", "darwin", "linux"):
+        raise SystemExit("Unsupported runtime platform")
     version = "cpython-3.12-macos-aarch64-none" if arm else "3.12"
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(
@@ -22,7 +22,7 @@ def prepare(root, arm=False):
             for p in Path(tmp).glob("cpython-3.12.*")
             if p.is_dir() and not p.is_symlink()
         ]
-        shutil.copytree(source, root, symlinks=sys.platform == "darwin")
+        shutil.copytree(source, root, symlinks=sys.platform != "win32")
     if arm:
         subprocess.run(
             [
@@ -58,7 +58,7 @@ def prepare(root, arm=False):
         check=True,
     )
     subprocess.run(
-        [exe, "-c", "import PIL,packaging,websockets,pyperclip,zxingcpp"], check=True
+        [exe, "-c", "import PIL,packaging,websockets" + ("" if sys.platform == "linux" else ",pyperclip,zxingcpp")], check=True
     )
 
 

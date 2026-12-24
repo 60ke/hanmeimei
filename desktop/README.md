@@ -4,20 +4,29 @@
 
 ## 下载与启动
 
-在 [GitHub Actions](https://github.com/60ke/hanmeimei/actions/workflows/gpui.yml) 中打开一次成功的构建，下载对应平台的 Artifacts。先解压 GitHub 的外层 ZIP，再解压其中的安装包。每个压缩包旁都带有 SHA-256 校验文件。保留整个解压目录。
+在 [GitHub Actions](https://github.com/60ke/hanmeimei/actions/workflows/gpui.yml) 中打开一次成功的构建，下载对应平台的 Artifacts。先解压 GitHub 的外层 ZIP，再选择对应的安装包。每个压缩包旁都带有 SHA-256 校验文件。使用便携压缩包时请保留整个解压目录。
 
 | 平台 | 产物 | 启动入口 |
 | --- | --- | --- |
-| Linux x86_64 | hanmeimei-Linux-X64.tar.gz | ./hanmeimei-gpui |
+| Ubuntu 24.04+ / Debian 13+ x86_64 | .deb | sudo apt install ./hanmeimei-gpui_*.deb |
+| Fedora x86_64 | .rpm | sudo dnf install ./hanmeimei-gpui-*.rpm |
+| Linux x86_64 单文件 | .AppImage | chmod +x ./hanmeimei-gpui-*.AppImage |
+| Linux x86_64 便携目录 | hanmeimei-Linux-X64.tar.gz | ./hanmeimei-gpui |
 | Windows x64 | hanmeimei-Windows-X64.zip | hanmeimei.cmd |
 | macOS Intel | hanmeimei-macOS-X64.tar.gz | hanmeimei.command |
 | macOS Apple 芯片 | hanmeimei-macOS-ARM64.tar.gz | hanmeimei.command |
 
-Windows 和 macOS 的 CI 包含 Python 3.12 与桌面依赖。Linux 使用系统 Python 和 GI。可选的模型、第三方程序和本地助手需单独准备。这些构建没有开发者证书签名或 Apple 公证。安装前请核对来源和校验值。
+Windows 和 macOS 的 CI 包含 Python 3.12 与桌面依赖。Linux 的 DEB、RPM 和目录版使用系统 Python 和 GI。可选的模型、第三方程序和本地助手需单独准备。这些构建没有开发者证书签名或 Apple 公证。安装前请核对来源和校验值。
 
 ## 在 Linux 打开
 
-1. 将压缩包解压到准备长期保留的位置。先从托盘退出原版，避免同时占用快捷键和 D-Bus 名称。
+Linux 需要 glibc 2.39 或更高版本、Vulkan 驱动和 XKB 桌面库。先从托盘退出旧版，避免同时占用快捷键和 D-Bus 名称。三种新格式共用用户配置，任选一种即可。混元模型和 Chrome 本地助手不随包分发。
+
+- DEB / RPM 安装后从应用菜单打开「韩梅梅 GPUI」，或执行 `hanmeimei-gpui`。包名与旧版不同，可以共存。卸载用 `sudo apt remove hanmeimei-gpui` 或 `sudo dnf remove hanmeimei-gpui`。
+- AppImage 加上执行权限后，执行 `./hanmeimei-gpui-*.AppImage`。没有 FUSE 时追加 `--appimage-extract-and-run`。优先使用系统 Python 和 GI，在依赖不全时自动使用内置 Python。内置环境不含 GI，此时托盘和全局快捷键可能受限。
+- 每次构建的安装包版本为 Cargo 版本加工作流运行编号。解压外层 ZIP 后，可在产物目录执行 `sha256sum -c *.sha256`。
+
+1. 使用 tar.gz 便携版时，将压缩包解压到准备长期保留的位置。
 2. 在解压出的 hanmeimei-gpui 目录中运行 `./hanmeimei-gpui`。不要单独运行内部的 Rust 可执行文件。需要应用菜单入口时，在同一目录执行 `/usr/bin/python3 register-gpui.py`。它只注册当前目录，不替换旧版、不添加自启动。
 3. 输入文本，按 Ctrl + Enter 翻译。右上角可以切换五套主题。托盘保留文本翻译、截图翻译、截图识别、划词助手、设置和退出。托盘驻留时，关闭主窗后可从托盘重新打开。
 4. 「工具 → 连续滚动截图」会采集当前桌面的预览。框选可滚动的内容，避开固定栏。窗口收起后在原窗口缓慢滚动，每次保留大部分重叠。停约 3 秒自动完成，最长采集 45 秒。也可使用「拼接滚动截图」导入多张等大截图。

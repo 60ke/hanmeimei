@@ -727,7 +727,10 @@ class Host:
 
 
 if __name__ == "__main__":
-    if "--worker" in sys.argv:
+    if "--self-test" in sys.argv:
+        binary = os.environ.get("HANMEIMEI_BIN") or ROOT / "desktop/hanmeimei-desktop"
+        subprocess.run([binary, "--self-test"], check=True)
+    elif "--worker" in sys.argv:
         try:
             print(worker())
         except Exception as exc:
