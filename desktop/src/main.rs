@@ -1282,7 +1282,10 @@ fn main() {
         let list = themes();
         assert_eq!(list.len(), 5);
         assert_eq!(list[0].id, "native");
-        println!("Hanmeimei GPUI {}", env!("CARGO_PKG_VERSION"));
+        println!(
+            "Hanmeimei GPUI {}",
+            option_env!("HANMEIMEI_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"))
+        );
         return;
     }
     Application::new().with_assets(icons::Icons).run(|cx| {

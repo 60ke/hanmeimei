@@ -4,7 +4,9 @@
 
 ## 下载与启动
 
-在 [GitHub Actions](https://github.com/60ke/hanmeimei/actions/workflows/gpui.yml) 中打开一次成功的构建，下载对应平台的 Artifacts。先解压 GitHub 的外层 ZIP，再选择对应的安装包。每个压缩包旁都带有 SHA-256 校验文件。使用便携压缩包时请保留整个解压目录。
+从 [GitHub Releases](https://github.com/60ke/hanmeimei/releases/latest) 下载对应平台的文件。校验值见同一版本的 `SHA256SUMS`。
+
+如需测试开发版，可在 [GitHub Actions](https://github.com/60ke/hanmeimei/actions/workflows/gpui.yml) 中打开一次成功的构建，下载对应平台的 Artifacts。先解压 GitHub 的外层 ZIP，再选择对应的安装包。每个压缩包旁都带有 SHA-256 校验文件。使用便携压缩包时请保留整个解压目录。
 
 | 平台 | 产物 | 启动入口 |
 | --- | --- | --- |
@@ -24,7 +26,7 @@ Linux 需要 glibc 2.39 或更高版本、Vulkan 驱动和 XKB 桌面库。先�
 
 - DEB / RPM 安装后从应用菜单打开「韩梅梅 GPUI」，或执行 `hanmeimei-gpui`。包名与旧版不同，可以共存。卸载用 `sudo apt remove hanmeimei-gpui` 或 `sudo dnf remove hanmeimei-gpui`。
 - AppImage 加上执行权限后，执行 `./hanmeimei-gpui-*.AppImage`。没有 FUSE 时追加 `--appimage-extract-and-run`。优先使用系统 Python 和 GI，在依赖不全时自动使用内置 Python。内置环境不含 GI，此时托盘和全局快捷键可能受限。
-- 每次构建的安装包版本为 Cargo 版本加工作流运行编号。解压外层 ZIP 后，可在产物目录执行 `sha256sum -c *.sha256`。
+- 标签构建的安装包使用标签版本。开发版使用 Cargo 版本加工作流运行编号。解压外层 ZIP 后，可在产物目录执行 `sha256sum -c *.sha256`。
 
 1. 使用 tar.gz 便携版时，将压缩包解压到准备长期保留的位置。
 2. 在解压出的 hanmeimei-gpui 目录中运行 `./hanmeimei-gpui`。不要单独运行内部的 Rust 可执行文件。需要应用菜单入口时，在同一目录执行 `/usr/bin/python3 register-gpui.py`。它只注册当前目录，不替换旧版、不添加自启动。
@@ -55,7 +57,9 @@ Linux 需要 glibc 2.39 或更高版本、Vulkan 驱动和 XKB 桌面库。先�
 
 ## 持续集成
 
-主分支推送、GPUI 功能分支推送、面向主分支的合并请求、v 开头的标签和手动触发都会运行 GPUI 工作流。各平台使用 Cargo.lock 构建 release 版本。Linux、Windows 和 macOS Intel 会运行 Rust 测试、解压包、再次运行服务与迁移测试，并启动可执行文件自检。Apple 芯片版在 Intel Mac 上交叉编译，使用 ARM64 Python 与专用依赖，检查二进制架构。服务测试运行在构建机上，不能代替 Apple 芯片的图形界面实测。工作流上传构建产物，保留原 Linux 稳定版发布流程。
+主分支推送、GPUI 功能分支推送、面向主分支的合并请求、v 开头的标签和手动触发都会运行 GPUI 工作流。各平台使用 Cargo.lock 构建 release 版本。Linux、Windows 和 macOS Intel 会运行 Rust 测试、解压包、再次运行服务与迁移测试，并启动可执行文件自检。Apple 芯片版在 Intel Mac 上交叉编译，使用 ARM64 Python 与专用依赖，检查二进制架构。服务测试运行在构建机上，不能代替 Apple 芯片的图形界面实测。工作流上传构建产物，旧版 Qt 工作流仅构建测试包。
+
+推送 `v主版本.次版本.修订号` 标签（例如 `v0.2.0`）会在全部平台通过后自动发布 GitHub Release。工作流检查七个安装包的 SHA-256，统一文件名并生成 `SHA256SUMS`。推荐页使用 `releases/latest/download/` 下的固定文件名。
 
 ## 从源码构建和检查
 

@@ -31,6 +31,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Set desktop version for release tags
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
+          echo "HANMEIMEI_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -107,6 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(python -c 'import tomllib; print(tomllib.load(open("desktop/Cargo.toml", "rb"))["package"]["version"])').$GITHUB_RUN_NUMBER"
+          version="${HANMEIMEI_VERSION:-$version}"
           gh api -H 'Accept: application/octet-stream' repos/AppImage/type2-runtime/releases/assets/657374641 > "$RUNNER_TEMP/runtime-x86_64"
           tar -xzf dist/hanmeimei-Linux-X64.tar.gz -C "$RUNNER_TEMP"
           bash packaging/gpui-linux.sh "$RUNNER_TEMP/hanmeimei-gpui" dist "$version" "$RUNNER_TEMP/runtime-x86_64" runtime
@@ -124,3 +131,28 @@ jobs:
           name: hanmeimei-${{ runner.os }}-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: hanmeimei-*
+          merge-multiple: true
+          path: packages
+      - name: Verify all seven packages and publish the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash packaging/release.sh packages
+          gh release create "$GITHUB_REF_NAME" packages/release/* --verify-tag \
+            --title "韩梅梅 $GITHUB_REF_NAME · GPUI" --notes-file packaging/release.md --generate-notes

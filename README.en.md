@@ -1,10 +1,10 @@
 # Hanmeimei · 韩梅梅
 
-[简体中文](README.md) · **English** · [Download for Linux](https://github.com/60ke/hanmeimei/releases/latest)
+[简体中文](README.md) · **English** · [Download desktop apps](https://github.com/60ke/hanmeimei/releases/latest)
 
-Hanmeimei is a Linux desktop translator for selected text, screenshots, and vocabulary study. Translate a selection in place, read or translate text in an image, and keep a wordbook in sync across devices. Agents can use the same screenshot tools and build plugins through a CLI or MCP.
+Hanmeimei is a desktop translator for Linux, Windows and macOS for selected text, screenshots, and vocabulary study. Translate a selection in place, read or translate text in an image, and keep a wordbook in sync across devices. Agents can use the same screenshot tools and build plugins through a CLI or MCP.
 
-The current application uses **Python, PyQt6, and KDE Plasma on Wayland**. The instructions below target Kubuntu. Global shortcuts, interactive capture, and plugin isolation use Linux-specific components. There are no macOS, Windows, or Flutter releases yet.
+The legacy application uses **Python, PyQt6, and KDE Plasma on Wayland**. The instructions below target Kubuntu. Global shortcuts, interactive capture, and plugin isolation use Linux-specific components. For the cross-platform version, see the [GPUI guide](desktop/README.md).
 
 ## Features
 
@@ -19,7 +19,7 @@ The current application uses **Python, PyQt6, and KDE Plasma on Wayland**. The i
 
 ## Install
 
-Download `hanmeimei-linux-amd64.deb` from [Releases](https://github.com/60ke/hanmeimei/releases/latest), run `sudo apt install ./hanmeimei-linux-amd64.deb`, then open Hanmeimei from the KDE application menu. Alternatively, make `hanmeimei-x86_64.AppImage` executable with `chmod +x` and launch it. The AppImage uses the system Python and Qt runtime dependencies listed below.
+Download `hanmeimei-linux-amd64.deb` from [Qt v0.1.1](https://github.com/60ke/hanmeimei/releases/tag/v0.1.1), run `sudo apt install ./hanmeimei-linux-amd64.deb`, then open Hanmeimei from the KDE application menu. Alternatively, make `hanmeimei-x86_64.AppImage` executable with `chmod +x` and launch it. The AppImage uses the system Python and Qt runtime dependencies listed below.
 
 ## Run from source
 

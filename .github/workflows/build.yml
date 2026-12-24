@@ -3,7 +3,6 @@ name: Build Linux desktop
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -75,27 +74,3 @@ jobs:
           name: hanmeimei-linux-x86_64
           path: dist/
           if-no-files-found: error
-
-  release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: hanmeimei-linux-x86_64
-          path: dist
-      - name: Publish tested Linux package
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          assets=(dist/*.deb dist/*.AppImage dist/*.tar.gz)
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "韩梅梅 $TAG" --notes "Linux x86_64 · KDE Plasma / Wayland. Kubuntu 请下载 .deb，用 sudo apt install ./hanmeimei-linux-amd64.deb 安装，再从菜单启动。AppImage 需要系统 Python 和 PyQt6 等运行依赖。"
-          fi
