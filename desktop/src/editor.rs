@@ -99,6 +99,66 @@ impl Desktop {
                     }
                 }),
             );
+        let actions = [
+            ("裁剪", "editmode:crop"),
+            ("矩形", "editmode:box"),
+            ("椭圆", "editmode:circle"),
+            ("箭头", "editmode:arrow"),
+            ("线条", "editmode:line"),
+            ("画笔", "editmode:pen"),
+            ("高亮", "editmode:highlight"),
+            ("文字", "editmode:text"),
+            ("数字标注", "editmode:number"),
+            ("马赛克", "editmode:blur"),
+            ("遮盖", "editmode:redact"),
+            ("撤销", "undo"),
+            ("重做", "redo"),
+            ("滚动截图", "tool:scroll"),
+            ("识别文字", "picture:ocr"),
+            ("识别二维码和条形码", "picture:barcode"),
+            ("翻译全文", "imageocr"),
+            ("原图翻译", "picture:overlay"),
+            ("AI 看图", "picture:vision"),
+            ("贴图", "pin-image"),
+            ("保存图片", "picture:quick"),
+            ("复制图片", "picture:copy"),
+            ("原图", "picture:source"),
+            ("译图", "picture:translated"),
+            ("显示文字层", "picture:layer"),
+        ];
+        let more = self
+            .preferences
+            .toolbar
+            .get("more")
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let order = self
+            .preferences
+            .toolbar
+            .get("toolbar")
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let mut tools = actions
+            .into_iter()
+            .filter(|(name, _)| !more.iter().any(|s| s == name))
+            .collect::<Vec<_>>();
+        tools.sort_by_key(|(name, _)| order.iter().position(|s| s == name).unwrap_or(usize::MAX));
+        let tool = |(name, key): (&str, &str), cx: &mut Context<Self>| {
+            let label = match name {
+                "识别二维码和条形码" => "条码",
+                "显示文字层" => "文字层",
+                "数字标注" => "序号",
+                "复制图片" => "复制",
+                "保存图片" => "另存为",
+                _ => name,
+            };
+            b(
+                key,
+                label,
+                key.strip_prefix("editmode:") == Some(&self.editor.mode),
+                cx,
+            )
+        };
         col()
             .size_full()
             .p_4()
@@ -108,54 +168,42 @@ impl Desktop {
                 row()
                     .flex_wrap()
                     .child(b("section:", "返回翻译", false, cx))
-                    .child(b("pin-image", "贴图", false, cx))
-                    .child(b("copyimage", "复制图片", false, cx))
-                    .child(b("panel:file:saveimage", "另存为", false, cx))
-                    .child(b("imageocr", "识别并翻译", true, cx)),
+                    .when(!more.is_empty(), |d| {
+                        d.child(b("more-tools", "更多", self.show_more, cx))
+                    })
+                    .when(self.busy, |d| d.child(b("cancel", "取消", true, cx))),
             )
             .child(
                 row()
+                    .id("edit-tools")
+                    .max_h(px(140.))
+                    .overflow_y_scroll()
                     .flex_wrap()
-                    .children(
-                        [
-                            ("crop", "裁剪"),
-                            ("box", "矩形"),
-                            ("circle", "椭圆"),
-                            ("arrow", "箭头"),
-                            ("line", "线条"),
-                            ("pen", "画笔"),
-                            ("highlight", "高亮"),
-                            ("text", "文字"),
-                            ("number", "序号"),
-                            ("blur", "马赛克"),
-                            ("redact", "遮盖"),
-                        ]
-                        .iter()
-                        .map(|(mode, label)| {
-                            b(
-                                &format!("editmode:{mode}"),
-                                label,
-                                self.editor.mode == *mode,
-                                cx,
-                            )
-                        }),
-                    )
-                    .child(b("undo", "撤销", false, cx))
-                    .child(b("redo", "重做", false, cx)),
+                    .children(tools.into_iter().map(|item| tool(item, cx)))
+                    .when(self.show_more, |d| {
+                        d.children(
+                            more.iter()
+                                .filter_map(|name| actions.iter().find(|a| a.0 == name).copied())
+                                .map(|item| tool(item, cx)),
+                        )
+                    }),
             )
             .when(self.editor.mode == "text", |d| {
                 d.child(Input::new(&self.annotation))
             })
             .child(image)
-            .child(
-                row()
-                    .flex_wrap()
-                    .child(b("picture:ocr", "提取文字", false, cx))
-                    .child(b("picture:barcode", "识别条码", false, cx))
-                    .child(b("picture:overlay", "原图翻译", false, cx))
-                    .child(b("picture:vision", "AI 看图", false, cx)),
-            )
-            .child(div().text_sm().child(self.status.clone()))
+            .when(!self.layer.is_empty(), |d| {
+                d.child(
+                    div()
+                        .id("text-layer")
+                        .max_h(px(120.))
+                        .overflow_y_scroll()
+                        .p_2()
+                        .bg(rgb(t.card))
+                        .child(self.layer.clone()),
+                )
+            })
+            .child(div().text_sm().child(self.tr(&self.status)))
             .into_any_element()
     }
 }

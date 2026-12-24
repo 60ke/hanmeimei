@@ -197,7 +197,9 @@ def perform(host, key, stop=None):
     if key == "overlay":
         dest = path.with_name("translated-" + path.name)
         tr.overlay(path, dest, lambda s: host.translate(s)["result"])
-        return host.preview(dest)
+        host.preview(path)
+        host.translated_picture = dest
+        return host.preview(dest, False)
     if key == "barcode":
         if sys.platform == "linux":
             text = host.run(["ZXingReader", "-bytes", path], env=tr.ENV)

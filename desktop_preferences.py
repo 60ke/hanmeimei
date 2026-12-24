@@ -43,6 +43,21 @@ def link(title, key, active=False):
     return dict(title=title, key=key, active=active)
 
 
+def presentation():
+    from desktop_locale import captions
+    from profile_options import normalize
+
+    cfg = translate.prefs()
+    return dict(
+        captions=captions(cfg),
+        toolbar=normalize(cfg.get("screenshotToolbar")),
+        hide_source=cfg.get("hide_source", False),
+        hide_languages=cfg.get("hide_languages", False),
+        close_blur=cfg.get("close_on_blur", False) and not cfg.get("gpui_pin", False),
+        enter_submit=cfg.get("gpui_enter", False),
+    )
+
+
 def sections(host, page):
     cfg = translate.prefs()
     buttons = []
@@ -75,6 +90,9 @@ def sections(host, page):
             ("webdav", "WebDAV 备份"),
             ("languages", "常用语言"),
             ("appearance", "窗口与启动"),
+            ("locale", "界面语言"),
+            ("toolbar", "截图工具栏"),
+            ("effects", "截图与导出"),
         ]:
             add(label, "open:" + key)
         note = "服务和偏好会沿用当前用户的数据。"
@@ -296,11 +314,63 @@ def sections(host, page):
         for label, code in LANGUAGES[1:]:
             add(label, "lang:" + code, code in selected)
         note = "已开启的语言会优先显示在翻译窗口中。"
+    elif kind == "effects":
+        style = cfg.get("annotationStyle", {})
+        effects = cfg.get("screenshotEffects", {})
+        export = cfg.get("imageExport", {})
+        for key, label in [
+            ("roundedCorners", "圆角"),
+            ("shadow", "阴影"),
+            ("quickSave", "快捷保存"),
+            ("closeAfter", "导出后返回翻译"),
+            ("fillEnabled", "填充形状"),
+        ]:
+            add(label, "effect:" + key, (effects | style | export).get(key, False))
+        for key, label, val in [
+            ("cornerRadius", "圆角半径", 12),
+            ("shadowSize", "阴影大小", 16),
+            ("annotationColor", "标注颜色", "#ed3d37"),
+            ("fillColor", "填充颜色", "#ffdab9"),
+            ("fontSize", "字号", 24),
+            ("strokeWidth", "线宽", 3),
+            ("mosaicBlockSize", "马赛克大小", 16),
+            ("directory", "快捷保存目录", ""),
+            ("format", "图片格式 · png / jpg / webp", "png"),
+        ]:
+            edit(label, key, (effects | style | export).get(key, val))
+        submit = "保存导出选项"
+    elif kind == "locale":
+        from desktop_locale import LOCALES
+
+        for name, code in LOCALES:
+            add(name, "locale:" + code, cfg.get("ui_language", "zh") == code)
+    elif kind == "toolbar":
+        from profile_options import normalize
+
+        order = normalize(cfg.get("screenshotToolbar"))
+        add("恢复默认", "resetbar")
+        note = "点击工具切换到主栏或更多。上下箭头调整同组顺序。"
+        for group in ("toolbar", "more"):
+            for index, name in enumerate(order[group]):
+                if name == "更多":
+                    continue
+                code = f"{group}/{index}"
+                add(
+                    ("主栏 · " if group == "toolbar" else "更多 · ") + name,
+                    "movebar:" + code,
+                    group == "toolbar",
+                )
+                add("↑ " + name, "upbar:" + code)
+                add("↓ " + name, "downbar:" + code)
     elif kind == "appearance":
         for k, label in [
             ("open_settings_on_start", "启动时打开设置"),
             ("remember_source", "保留最近原文"),
             ("gpui_pin", "启动时置顶"),
+            ("hide_source", "划词和截图翻译时隐藏原文"),
+            ("hide_languages", "划词和截图翻译时隐藏语言栏"),
+            ("close_on_blur", "输入窗口失去焦点时收起"),
+            ("gpui_enter", "按 Enter 翻译，Shift + Enter 换行"),
             ("gpui_background", "启动时收至托盘"),
         ]:
             add(label, "appearance:" + k, cfg.get(k, False))
@@ -445,13 +515,50 @@ def change(host, page, cmd, f):
                 LANGUAGES, key=lambda item: item[1] != "auto" and item[1] not in codes
             )
         )
+    elif action == "effect":
+        for group, valid in [
+            ("annotationStyle", ("fillEnabled",)),
+            ("imageExport", ("quickSave", "closeAfter")),
+            ("screenshotEffects", ("roundedCorners", "shadow")),
+        ]:
+            if key in valid:
+                current = cfg.get(group, {})
+                save(**{group: current | {key: not current.get(key, False)}})
+    elif action == "locale":
+        from desktop_locale import LOCALES
+
+        if key not in dict(LOCALES).values():
+            raise ValueError("未知语言")
+        save(ui_language=key)
+        host.send(**presentation())
+    elif action in ("resetbar", "movebar", "upbar", "downbar"):
+        from profile_options import normalize
+
+        bar = normalize(None if action == "resetbar" else cfg.get("screenshotToolbar"))
+        if action != "resetbar":
+            group, idx = key.split("/")
+            row = bar[group]
+            i = int(idx)
+            if action == "movebar":
+                bar["more" if group == "toolbar" else "toolbar"].append(row.pop(i))
+            else:
+                dest = i + (-1 if action == "upbar" else 1)
+                if 0 <= dest < len(row):
+                    row[i], row[dest] = row[dest], row[i]
+        save(screenshotToolbar=bar)
+        host.send(**presentation())
     elif action == "appearance" and key in (
+        "hide_source",
+        "hide_languages",
+        "close_on_blur",
+        "gpui_enter",
         "open_settings_on_start",
         "remember_source",
         "gpui_pin",
         "gpui_background",
     ):
         save(**{key: not cfg.get(key, False)})
+        host.send(**presentation())
     elif action == "checkupdate":
         import plugin_updates
 
@@ -579,7 +686,28 @@ def change(host, page, cmd, f):
             raise ValueError(result.stderr.strip()[-240:])
         msg = result.stdout.strip()
     elif action == "submit":
-        if kind == "visionask":
+        if kind == "effects":
+            import re
+
+            if f["format"] not in ("png", "jpg", "jpeg", "webp"):
+                raise ValueError("图片格式不支持")
+            if not all(
+                re.fullmatch("#[0-9a-fA-F]{6}", f[k])
+                for k in ("annotationColor", "fillColor")
+            ):
+                raise ValueError("颜色格式示例 #ed3d37")
+            save(
+                annotationStyle=cfg.get("annotationStyle", {})
+                | {k: f[k] for k in ("annotationColor", "fillColor")}
+                | {
+                    k: int(f[k]) for k in ("strokeWidth", "fontSize", "mosaicBlockSize")
+                },
+                screenshotEffects=cfg.get("screenshotEffects", {})
+                | {k: int(f[k]) for k in ("cornerRadius", "shadowSize")},
+                imageExport=cfg.get("imageExport", {})
+                | {k: f[k] for k in ("directory", "format")},
+            )
+        elif kind == "visionask":
             import capture_api
 
             path = host.image

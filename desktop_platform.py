@@ -36,6 +36,8 @@ class Platform:
             if proc and proc.poll() is None:
                 proc.terminate()
         self.end.set()
+        if self.background and sys.platform == "darwin":
+            self.tray.stop()
 
     def release(self, key):
         if key == "voice":
@@ -197,7 +199,8 @@ class Platform:
                 "韩梅梅",
                 pystray.Menu(*(item(k, t) for k, t in MENU)),
             )
-            self.tray.run_detached()
+            if sys.platform != "darwin":
+                self.tray.run_detached()
             self.background = True
         except Exception as exc:
             print("Tray:", exc, file=sys.stderr)
@@ -210,10 +213,13 @@ class Platform:
         except Exception as exc:
             print("Shortcuts:", exc, file=sys.stderr)
         self.host.present()
-        self.end.wait()
+        if sys.platform == "darwin" and self.background:
+            self.tray.run()
+        else:
+            self.end.wait()
         if self.host.keys:
             self.host.keys.close()
-        if self.background:
+        if self.background and sys.platform != "darwin":
             self.tray.stop()
 
 

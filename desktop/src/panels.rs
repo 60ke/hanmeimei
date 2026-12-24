@@ -106,6 +106,9 @@ impl Desktop {
         let t = &self.themes[self.active];
         let p = &self.panel;
         let title = match p.id.split(':').next().unwrap_or_default() {
+            "locale" => "界面语言",
+            "effects" => "截图与导出",
+            "toolbar" => "截图工具栏",
             "general" => "文本与行为",
             "network" => "网络代理",
             "term" | "glossary" => "术语库",
@@ -195,7 +198,7 @@ impl Desktop {
                             .cursor_pointer()
                             .hover(|d| d.border_color(rgb(t.accent)))
                             .text_color(rgb(color))
-                            .child(div().flex_1().text_sm().child(title.clone()))
+                            .child(div().flex_1().text_sm().child(self.tr(title)))
                             .child(div().child(indicator))
                             .on_click(c.listener(move |s, _, _, cx| {
                                 s.panel_btn(idx, cx);
@@ -214,7 +217,7 @@ impl Desktop {
                 col()
                     .flex_shrink_0()
                     .gap_1()
-                    .child(div().text_sm().child(label.clone()))
+                    .child(div().text_sm().child(self.tr(label)))
                     .child(Input::new(input)),
             );
         }
@@ -265,7 +268,11 @@ impl Desktop {
                         false,
                         c,
                     ))
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+                    .child(
+                        div()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(self.tr(title)),
+                    )
                     .child(b("section:", "返回翻译", false, c)),
             )
             .child(body)
@@ -273,7 +280,7 @@ impl Desktop {
                 div()
                     .text_sm()
                     .text_color(rgb(t.accent))
-                    .child(self.status.clone()),
+                    .child(self.tr(&self.status)),
             )
             .into_any_element()
     }

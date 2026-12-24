@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GPUI desktop host. Owns private pipes, worker lifetime and the original profile."""
 
-import csv, io, json, os, re, shutil, subprocess, sys, tempfile, threading, time
+import csv, io, json, os, re, subprocess, sys, tempfile, threading, time
 from contextlib import suppress
 from pathlib import Path
 from PIL import Image
@@ -86,6 +86,7 @@ class Host:
 
             selected = enabled_codes(cfg)
             self.send(
+                **prefs.presentation(),
                 selection=cfg.get("selection_enabled", False),
                 shortcuts=cfg.get("shortcuts_enabled", True),
                 theme=cfg.get("ui_preset", "native"),
@@ -500,7 +501,9 @@ class Host:
             atomic_write(path, data.getvalue().encode("utf-8-sig"))
             return dict(status="已导出")
         if key == "saveimage" and self.image:
-            shutil.copyfile(self.image, path)
+            from desktop_export import export
+
+            return export(self.image, path)
             return dict(status="图片已保存")
         if key == "stitch":
             if len(paths) < 2:
@@ -519,6 +522,8 @@ class Host:
 
     def preview(self, path, fresh=True):
         if fresh:
+            self.source_picture = path
+            self.translated_picture = None
             self.undo.clear()
             self.redo.clear()
         self.image = path
@@ -532,6 +537,29 @@ class Host:
         )
 
     def picture(self, key):
+        if key in ("quick", "copy"):
+            from desktop_export import export
+
+            if key == "quick" and not tr.prefs().get("imageExport", {}).get(
+                "quickSave"
+            ):
+                return dict(invoke="panel:file:saveimage")
+            return export(
+                self.image,
+                Path(self.temp.name) / "clipboard.png" if key == "copy" else None,
+                clipboard=key == "copy",
+            )
+        if key in ("source", "translated"):
+            path = self.source_picture if key == "source" else self.translated_picture
+            if not path:
+                raise ValueError("请先执行原图翻译")
+            if path != self.image:
+                self.undo.append(self.image)
+                self.redo.clear()
+            return self.preview(path, False)
+        if key == "layer":
+            return dict(layer=self.ocr(self.image), status="再次点击文字层可收起")
+
         if key == "ocr":
             return dict(draft=self.ocr(self.image), status="识别完成")
         if key == "barcode":
@@ -547,6 +575,7 @@ class Host:
         if key == "overlay":
             dest = Path(self.temp.name) / f"{time.time_ns()}.png"
             tr.overlay(self.image, dest, lambda s: self.translate(s)["result"])
+            self.translated_picture = dest
             self.undo.append(self.image)
             self.redo.clear()
             return self.preview(dest, False)
@@ -571,22 +600,27 @@ class Host:
             raise ValueError("选区太小")
         pen = ImageDraw.Draw(image)
         width = max(3, min(image.size) // 200)
-        red = "#ed3d37"
+        style = tr.prefs().get("annotationStyle", {})
+        width = max(1, min(48, int(style.get("strokeWidth", width))))
+        block = max(2, min(128, int(style.get("mosaicBlockSize", 16))))
+        red = style.get("annotationColor", "#ed3d37")
+        fill = style.get("fillColor", red) if style.get("fillEnabled") else None
         if mode == "scroll":
             from desktop_tools import scroll_capture
+
             return scroll_capture(self, box, image.size)
         if mode == "crop":
             image = image.crop(box)
         elif mode == "box":
-            pen.rectangle(box, outline=red, width=width)
+            pen.rectangle(box, outline=red, width=width, fill=fill)
         elif mode == "circle":
-            pen.ellipse(box, outline=red, width=width)
+            pen.ellipse(box, outline=red, width=width, fill=fill)
         elif mode == "redact":
             pen.rectangle(box, fill="black")
         elif mode == "blur":
             area = image.crop(box)
             mask = area.resize(
-                (max(1, area.width // 16), max(1, area.height // 16))
+                (max(1, area.width // block), max(1, area.height // block))
             ).resize(area.size, Image.Resampling.NEAREST)
             image.paste(mask, box)
         elif mode == "line":
@@ -613,6 +647,7 @@ class Host:
                 else self.run(["fc-match", "-f", "%{file}", "sans:lang=zh"])
             )
             size = min(120, max(18, abs(b - y)))
+            size = max(8, min(240, int(style.get("fontSize", size))))
             font = ImageFont.truetype(fontfile, size)
             if mode == "number":
                 pen.ellipse((x - size, y - size, x + size, y + size), fill=red)

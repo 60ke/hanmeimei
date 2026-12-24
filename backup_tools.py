@@ -18,7 +18,7 @@ MAX_BYTES = 512 * 1024**2
 # Only explicitly public base options can travel in ordinary snapshots.
 # Provider accounts and network endpoints are configured locally.
 PUBLIC = {
-    "ui_preset", "gpui_engine", "gpui_target", "gpui_pin", "gpui_background",
+    "ui_preset", "gpui_engine", "gpui_target", "gpui_pin", "gpui_background", "gpui_enter",
     "translation_hidden_services","wordbook_plugins","wordbook_disabled","notify_auto_copy","ui_language","ui_accent","enabled_languages","usage_region","screenshotToolbar","ui_font","ui_font_size","ui_theme","tray_action","open_settings_on_start","engine","target","auto_copy","save_captures","voice_output","voice_language",
     "render_markdown","close_on_blur","split_lower_camel","split_upper_camel","hide_languages","online_detection","ocr_merge_paragraphs","ocr_close_on_blur","ocr_auto_copy","ocr_panel","ocr_join_lines","voice_target","disable_fullscreen_shortcuts","translation_hidden_services",
     "asr_model","voice_trigger","input_position","selection_position","auto_window_size","copy_result_mode",

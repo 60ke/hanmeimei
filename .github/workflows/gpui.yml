@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-latest]
+        os: [ubuntu-24.04, windows-2022, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +39,7 @@ jobs:
       - run: python -m pip install -r desktop/requirements.txt
       - run: python tests/native_host.py
       - run: python tests/native_scroll.py
+      - run: python tests/native_migration.py
       - if: runner.os == 'Linux'
         run: |
           python tests/native_voice.py
@@ -50,6 +51,11 @@ jobs:
           cache-on-failure: true
       - run: cargo build --release --manifest-path desktop/Cargo.toml --locked
       - run: cargo test --release --manifest-path desktop/Cargo.toml --locked
+      - name: Install portable Python and desktop libraries
+        if: runner.os != 'Linux'
+        run: |
+          python -m pip install uv
+          python packaging/portable_runtime.py runtime
       - name: Build and validate archive
         shell: bash
         run: |
@@ -57,12 +63,18 @@ jobs:
           ext=tar.gz
           if [ "$RUNNER_OS" = Windows ]; then ext=zip; suffix=.exe; fi
           file="dist/hanmeimei-$RUNNER_OS-$RUNNER_ARCH.$ext"
+          if [ "$RUNNER_OS" != Linux ]; then export HANMEIMEI_RUNTIME=runtime; fi
           python packaging/gpui.py "$file" "desktop/target/release/hanmeimei-desktop$suffix"
           python -c 'import sys,shutil; shutil.unpack_archive(sys.argv[1],"smoke")' "$file"
           cd smoke/hanmeimei-gpui
           mkdir tests
-          cp ../../tests/native_host.py tests/
-          python tests/native_host.py
+          cp ../../tests/native_host.py ../../tests/native_migration.py tests/
+          py=python
+          if [ "$RUNNER_OS" = Windows ]; then py=./runtime/python.exe; fi
+          if [ "$RUNNER_OS" = macOS ]; then py=./runtime/bin/python3; fi
+          "$py" tests/native_host.py
+          "$py" tests/native_migration.py
+          "./desktop/hanmeimei-desktop$suffix" --self-test
           cd ../..
           python -c 'from pathlib import Path; import hashlib,sys; p=Path(sys.argv[1]); Path(str(p)+".sha256").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n")' "$file"
       - uses: actions/upload-artifact@v4

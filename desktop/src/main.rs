@@ -55,7 +55,21 @@ fn index(items: &[Theme], id: &str) -> usize {
     items.iter().position(|t| t.id == id).unwrap_or(0)
 }
 gpui::actions!(hanmeimei, [TranslateNow]);
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct Presentation {
+    hide_source: bool,
+    hide_languages: bool,
+    close_blur: bool,
+    enter_submit: bool,
+    captions: std::collections::HashMap<String, String>,
+    toolbar: std::collections::HashMap<String, Vec<String>>,
+}
 struct Desktop {
+    preferences: Presentation,
+    compact: bool,
+    show_more: bool,
+    layer: String,
     annotation: Entity<InputState>,
     editor: editor::Editor,
     image: std::path::PathBuf,
@@ -116,7 +130,22 @@ impl Desktop {
             }
         })
         .detach();
+        cx.observe_window_activation(win, |this, w, _| {
+            if this.preferences.close_blur
+                && this.section.is_empty()
+                && !this.busy
+                && !this.compact
+                && !w.is_window_active()
+            {
+                w.minimize_window();
+            }
+        })
+        .detach();
         Self {
+            preferences: Default::default(),
+            compact: false,
+            show_more: false,
+            layer: String::new(),
             annotation: cx
                 .new(|c| InputState::new(win, c).placeholder("标注文字，拖动确定位置与字号")),
             editor: Default::default(),
@@ -168,13 +197,39 @@ impl Desktop {
         );
     }
     fn event(&mut self, v: Value, w: &mut Window, cx: &mut Context<Self>) {
+        if v["captions"].is_object() {
+            if let Ok(p) = serde_json::from_value(v.clone()) {
+                self.preferences = p;
+            }
+            let tip = self.tr(if self.preferences.enter_submit {
+                "按 Enter 翻译，Shift + Enter 换行"
+            } else {
+                "输入或粘贴文字，Ctrl + Enter 翻译"
+            });
+            self.input.update(cx, |i, c| i.set_placeholder(tip, w, c));
+        }
+        if v["activate"] == true || v["draft"].is_string() {
+            self.compact = false;
+        }
         if v["error"].is_string() {
             w.activate_window();
         }
         if let Some(action) = v["invoke"].as_str() {
             self.click(action, w, cx)
         }
+        if let Some(path) = v["copy_path"].as_str() {
+            if let Ok(bytes) = std::fs::read(path) {
+                cx.write_to_clipboard(ClipboardItem::new_image(&Image::from_bytes(
+                    ImageFormat::Png,
+                    bytes,
+                )));
+            }
+        }
+        if let Some(layer) = v["layer"].as_str() {
+            self.layer = layer.into();
+        }
         if let Some(path) = v["image"].as_str() {
+            self.layer.clear();
             self.image = path.into();
             self.editor.dimensions =
                 serde_json::from_value(v["dimensions"].clone()).unwrap_or((1., 1.));
@@ -299,6 +354,7 @@ impl Desktop {
         self.additional.clear();
         self.result.clear();
         self.busy = true;
+        self.compact = kind != "input-translation";
         self.status = "翻译中…".into();
         send(
             json!({"action":"translate","kind":kind,"text":text,"engine":if self.hy{"hy"}else{"configured"},"source":self.source,"target":self.target}),
@@ -309,6 +365,13 @@ impl Desktop {
         let (action, value) = key.split_once(':').unwrap_or((key, ""));
         let text = self.input.read(cx).value().to_string();
         match action {
+            "expand" => self.compact = false,
+            "more-tools" => self.show_more = !self.show_more,
+            "join" => {
+                self.input.update(cx, |i, c| {
+                    i.set_value(text.lines().collect::<Vec<_>>().join(" "), w, c)
+                });
+            }
             "copyimage" => match std::fs::read(&self.image) {
                 Ok(bytes) => {
                     cx.write_to_clipboard(ClipboardItem::new_image(&Image::from_bytes(
@@ -319,6 +382,7 @@ impl Desktop {
                 }
                 Err(e) => self.status = e.to_string(),
             },
+            "picture" if value == "layer" && !self.layer.is_empty() => self.layer.clear(),
             "undo" | "redo" | "picture" => send(json!({"action":action,"value":value})),
             "editmode" => self.editor.select(value),
             "pin-image" => {
@@ -497,6 +561,13 @@ impl Desktop {
         }
         cx.notify()
     }
+    fn tr(&self, label: &str) -> String {
+        let base = label.trim_end_matches(" ⌄");
+        match self.preferences.captions.get(base) {
+            Some(value) => format!("{}{}", value, &label[base.len()..]),
+            None => label.to_owned(),
+        }
+    }
     fn button(
         &self,
         key: &str,
@@ -516,7 +587,7 @@ impl Desktop {
             .bg(rgb(if highlight { t.active } else { t.card }))
             .text_color(rgb(if highlight { t.accent } else { t.ink }))
             .hover(|s| s.bg(rgb(t.line)))
-            .child(label.to_owned())
+            .child(self.tr(label))
             .on_click(cx.listener(move |s, _, w, c| s.click(&k, w, c)))
     }
     fn lang(&self, key: &str) -> &str {
@@ -638,7 +709,7 @@ impl Render for Desktop {
                         div()
                             .text_sm()
                             .text_color(rgb(t.accent))
-                            .child(self.status.clone()),
+                            .child(self.tr(&self.status)),
                     );
             } else {
                 content = content.child(
@@ -771,7 +842,11 @@ impl Render for Desktop {
             }))
             .capture_key_down(cx.listener(|s, e: &KeyDownEvent, w, c| {
                 if e.keystroke.key == "enter"
-                    && (e.keystroke.modifiers.control || e.keystroke.modifiers.platform)
+                    && (e.keystroke.modifiers.control
+                        || e.keystroke.modifiers.platform
+                        || (s.preferences.enter_submit
+                            && !e.keystroke.modifiers.shift
+                            && !e.keystroke.modifiers.alt))
                 {
                     c.stop_propagation();
                     w.prevent_default();
@@ -794,6 +869,13 @@ impl Render for Desktop {
                     )
                     .child(
                         row()
+                            .flex_wrap()
+                            .when(
+                                self.compact
+                                    && (self.preferences.hide_source
+                                        || self.preferences.hide_languages),
+                                |d| d.child(b("expand", "显示原文", true, cx)),
+                            )
                             .child(b("menu:tools", "工具 ⌄", false, cx))
                             .child(b("section:history", "历史", false, cx))
                             .child(b("section:book", "生词本", false, cx))
@@ -803,6 +885,9 @@ impl Render for Desktop {
             )
             .child(
                 row()
+                    .when(self.compact && self.preferences.hide_languages, |d| {
+                        d.hidden().h_0().overflow_hidden()
+                    })
                     .justify_between()
                     .child(
                         row()
@@ -856,6 +941,9 @@ impl Render for Desktop {
                     .when(wide, |d| d.flex_row())
                     .child(
                         panel(t.card)
+                            .when(self.compact && self.preferences.hide_source, |d| {
+                                d.hidden().flex_none().p_0().h_0().w_0().overflow_hidden()
+                            })
                             .child(
                                 div()
                                     .flex_1()
@@ -865,6 +953,9 @@ impl Render for Desktop {
                             .child(
                                 row()
                                     .justify_end()
+                                    .flex_wrap()
+                                    .child(b("tool:paste", "粘贴翻译", false, cx))
+                                    .child(b("join", "合并换行", false, cx))
                                     .child(b("clear", "清空", false, cx))
                                     .child(b("speak:in", "朗读", false, cx))
                                     .child(b("copy:in", "复制", false, cx)),
@@ -942,7 +1033,7 @@ impl Render for Desktop {
                             .child(if self.busy {
                                 b("cancel", "取消", true, cx)
                             } else {
-                                b("translate", "翻译  ↵", true, cx)
+                                b("translate", "翻译 ↵", true, cx)
                             }),
                     ),
             )
@@ -950,12 +1041,19 @@ impl Render for Desktop {
                 div()
                     .text_sm()
                     .text_color(rgb(t.accent))
-                    .child(self.status.clone()),
+                    .child(self.tr(&self.status)),
             )
             .into_any_element()
     }
 }
 fn main() {
+    if std::env::args().any(|v| v == "--self-test") {
+        let list = themes();
+        assert_eq!(list.len(), 5);
+        assert_eq!(list[0].id, "native");
+        println!("Hanmeimei GPUI {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     Application::new().run(|cx| {
         gpui_component::init(cx);
         if std::env::args().any(|arg| arg == "--selection") {

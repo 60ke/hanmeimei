@@ -14,6 +14,7 @@ vendor_speech vocabulary_sync voice_options webdav_backup wordbook""".split()
 FILES = [
     "LICENSE",
     "language_catalog.json",
+    "ui_captions.json",
     "asr_models.json",
     "plugin_legacy.js",
     "plugin_translate.js",
@@ -54,6 +55,12 @@ def build(out, binary):
             / "desktop"
             / ("hanmeimei-desktop.exe" if os.name == "nt" else "hanmeimei-desktop"),
         )
+        if sys.platform in ("win32", "darwin") and os.getenv("HANMEIMEI_RUNTIME"):
+            shutil.copytree(
+                os.environ["HANMEIMEI_RUNTIME"],
+                folder / "runtime",
+                symlinks=sys.platform == "darwin",
+            )
         out.parent.mkdir(parents=True, exist_ok=True)
         if out.suffix == ".zip":
             with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
