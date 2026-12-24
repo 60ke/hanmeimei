@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GPUI desktop host. Owns private pipes, worker lifetime and the original profile."""
 
-import csv, io, json, os, re, subprocess, sys, tempfile, threading, time
+import csv, io, json, os, subprocess, sys, tempfile, threading, time
 from contextlib import suppress
 from pathlib import Path
 from PIL import Image
@@ -357,25 +357,10 @@ class Host:
                 if cfg.get("glossary_enabled", True)
                 else {}
             )
-            parts = (
-                re.split(
-                    "("
-                    + "|".join(map(re.escape, sorted(terms, key=len, reverse=True)))
-                    + ")",
-                    content,
-                )
-                if terms
-                else [content]
+            value = self.model.translate(
+                content, target, self.send, terms=terms, check=self.check,
+                stream=r.get("action") == "translate",
             )
-            result = []
-            for part in parts:
-                self.check()
-                result.append(
-                    terms[part]
-                    if part in terms
-                    else self.model.translate(part, target, self.send)
-                )
-            value = "".join(result)
         else:
             from service_order import choices, enabled
 

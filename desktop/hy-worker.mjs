@@ -3,6 +3,8 @@ import {createInterface} from 'node:readline';
 import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 const send = obj => process.stdout.write(JSON.stringify(obj)+'\n');
+// Bounded to this worker. Cancellation or idle shutdown drops all text.
+const recent = new Map();
 const lines = createInterface({input:process.stdin, crlfDelay:Infinity});
 for await (const line of lines) {
   try {
@@ -11,8 +13,12 @@ for await (const line of lines) {
     if(request.action === 'prepare') {
       send({status:await engine.prepare(send), done:true});
     } else if(request.action === 'translate') {
-      const value = await engine.translate(request);
+      const key = JSON.stringify([request.target, request.text]);
+      const value = recent.get(key) ?? await engine.translate(request);
       if(!value) throw Error('模型未返回译文');
+      recent.delete(key);
+      recent.set(key, value);
+      if (recent.size > 128) recent.delete(recent.keys().next().value);
       send({result:value, done:true});
     } else throw Error('未知操作');
   } catch(e) {

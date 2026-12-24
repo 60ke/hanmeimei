@@ -1,6 +1,6 @@
 """Private, persistent translation worker using the browser helper's verified model."""
 
-import json, os, shlex, shutil, subprocess, sys, threading
+import json, os, re, shlex, shutil, subprocess, sys, threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -114,39 +114,61 @@ class Model:
                     self.timer.daemon = True
                     self.timer.start()
 
-    def translate(self, text, target, notify):
-        import re
-
-        # Keep sentence boundaries and never split a supplementary Unicode character.
-        chunks = []
-        buf = ""
-        for token in re.split(r"(?<=[。！？.!?\n])", text):
-            while token:
-                space = 2200 - len(buf.encode("utf-16-le")) // 2
-                take = token.encode("utf-16-le")[: space * 2].decode(
-                    "utf-16-le", "ignore"
-                )
-                if buf and len(take) < len(token):
-                    chunks.append(buf)
-                    buf = ""
-                    continue
-                buf += take
-                token = token[len(take) :]
-        if buf:
-            chunks.append(buf)
+    def translate(self, text, target, notify, *, terms=None, check=None, stream=True):
+        parts = list(segments(text, terms or {}))
+        total = sum(infer for _, infer in parts)
         out = []
-        for i, part in enumerate(chunks):
-            if len(chunks) > 1:
-                notify(status=f"翻译中  {i + 1} / {len(chunks)}")
-            if not part.strip():
+        sent = completed = 0
+        for part, infer in parts:
+            if check:
+                check()
+            if not infer:
                 out.append(part)
                 continue
             value = self.ask(
                 dict(action="translate", text=part.strip(), target=target), notify
             )["result"]
+            if check:
+                check()
             out.append(
                 part[: len(part) - len(part.lstrip())]
                 + value
                 + part[len(part.rstrip()) :]
             )
+            completed += 1
+            # The final result is delivered atomically with history and clipboard data.
+            if stream and completed < total:
+                notify(delta="".join(out[sent:]), completed=completed, total=total)
+                sent = len(out)
         return "".join(out)
+
+
+# Bound first-result latency even for prose without newlines. At most 960 UTF-16
+# units per request, below the helper's 2200-unit limit even for astral characters.
+_BOUNDARY = re.compile(r"[。！？；]|[.!?;](?=\s|$)")
+
+
+def segments(text, terms, limit=480):
+    """Yield (text, needs_inference), preserving spacing and glossary replacements."""
+    if terms:
+        pattern = "(" + "|".join(map(re.escape, sorted(terms, key=len, reverse=True))) + ")"
+        pieces = re.split(pattern, text)
+    else:
+        pieces = [text]
+    for i, piece in enumerate(pieces):
+        if i % 2:
+            yield terms[piece], False
+            continue
+        for line in piece.splitlines(keepends=True):
+            start = 0
+            while len(line) - start > limit:
+                window = line[start:start + limit]
+                stop = max((m.end() for m in _BOUNDARY.finditer(window + line[start + limit])
+                            if m.end() <= limit), default=0)
+                if not stop:
+                    stop = max((m.end() for m in re.finditer(r"\s+", window)), default=limit)
+                part = line[start:start + stop]
+                yield part, bool(part.strip())
+                start += stop
+            part = line[start:]
+            yield part, bool(part.strip())

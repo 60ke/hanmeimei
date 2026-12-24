@@ -180,6 +180,30 @@ class Mock(Model):
 
 long = "A" * 2199 + "你🌱" * 2002 + " end."
 assert Mock().translate(long, "en", lambda **v: None) == long
+deltas = []
+sample = "  First.\r\n\r\nSecond 🌱.\nGPUI test.   "
+result = Mock().translate(
+    sample, "en", lambda **ev: deltas.append(ev), terms={"GPUI": "UI"}
+)
+assert result == sample.replace("GPUI", "UI")
+assert [d["completed"] for d in deltas] == [1, 2]
+assert all(d["total"] == 3 for d in deltas)
+assert "".join(d["delta"] for d in deltas) == sample[:sample.index("GPUI")]
+assert Mock().translate(long, "en", lambda **ev: sys.exit(1), stream=False) == long
+
+
+def interrupt():
+    if deltas:
+        raise InterruptedError()
+
+
+deltas.clear()
+try:
+    Mock().translate("A\nB\nC", "en", lambda **ev: deltas.append(ev), check=interrupt)
+except InterruptedError:
+    assert len(deltas) == 1 and deltas[0]["delta"] == "A\n"
+else:
+    raise AssertionError("translation continued after cancellation")
 print("long text segmentation OK")
 if "--local" in sys.argv:
     print(

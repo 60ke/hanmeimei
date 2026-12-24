@@ -1,4 +1,5 @@
 mod editor;
+mod icons;
 mod panels;
 mod selection;
 use gpui::{Context, Window, prelude::*, *};
@@ -33,6 +34,7 @@ fn themes() -> Vec<Theme> {
 use gpui_component::{
     Root, ThemeMode,
     input::{Input, InputState},
+    scroll::ScrollableElement,
 };
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
@@ -47,6 +49,9 @@ fn row() -> Div {
 }
 fn col() -> Div {
     div().flex().flex_col().gap_3()
+}
+fn content_height(lines: usize, available: f32) -> f32 {
+    (514. + lines as f32 * 22.).clamp(560., available.clamp(560., 820.))
 }
 fn split(t: &Theme, width: f32) -> bool {
     t.layout == "split" && width >= 760.
@@ -92,6 +97,8 @@ struct Desktop {
     markdown: bool,
     original: String,
     result: String,
+    progress: Option<(u64, u64)>,
+    result_scroll: ScrollHandle,
     status: String,
     busy: bool,
     source: String,
@@ -179,6 +186,8 @@ impl Desktop {
             markdown: false,
             original: String::new(),
             result: String::new(),
+            progress: None,
+            result_scroll: ScrollHandle::new(),
             status: "正在连接桌面服务…".into(),
             busy: false,
             source: "auto".into(),
@@ -309,6 +318,7 @@ impl Desktop {
             if !v["result"].is_string() {
                 self.additional.clear();
                 self.result.clear();
+                self.progress = None;
             }
             w.activate_window()
         }
@@ -355,6 +365,21 @@ impl Desktop {
         if let Some(s) = v["status"].as_str().or(v["error"].as_str()) {
             self.status = s.into()
         }
+        if let (Some(delta), Some(completed), Some(total)) = (
+            v["delta"].as_str(),
+            v["completed"].as_u64(),
+            v["total"].as_u64(),
+        ) {
+            if self.busy {
+                if completed == 1 {
+                    self.result.clear();
+                    self.markdown = false;
+                    self.result_scroll.set_offset(Point::default());
+                }
+                self.result.push_str(delta);
+                self.progress = Some((completed, total));
+            }
+        }
         if let Some(result) = v["result"].as_str() {
             self.additional = serde_json::from_value(v["additional"].clone()).unwrap_or_default();
             self.markdown = v["markdown"] == true;
@@ -365,8 +390,12 @@ impl Desktop {
                 self.input
                     .update(cx, |i, c| i.set_value(text.to_owned(), w, c));
             }
+            // Preserve the reading position as the last paragraph arrives.
+            if self.progress.take().is_none() || !result.starts_with(&self.result) {
+                self.result_scroll.set_offset(Point::default());
+            }
             self.result = result.into();
-            if self.preferences.auto_size {
+            if self.preferences.auto_size && !w.is_maximized() && !w.is_fullscreen() {
                 let lines = self
                     .original
                     .lines()
@@ -374,7 +403,12 @@ impl Desktop {
                     .map(|text| 1 + text.chars().count() / 45)
                     .sum::<usize>()
                     .min(14);
-                let height = (514. + lines as f32 * 22.).clamp(560., 820.);
+                // Leave space for window decorations and the desktop panel.
+                let available = w
+                    .display(cx)
+                    .map(|screen| f32::from(screen.bounds().bottom() - w.bounds().top()) - 48.)
+                    .unwrap_or(820.);
+                let height = content_height(lines, available);
                 w.resize(size(w.viewport_size().width, px(height)));
             }
             self.status = "翻译完成".into();
@@ -403,8 +437,10 @@ impl Desktop {
             self.status = "请先输入原文".into();
             return;
         }
+        self.original = text.clone();
         self.additional.clear();
         self.result.clear();
+        self.progress = None;
         self.busy = true;
         self.compact = kind != "input-translation";
         self.status = "翻译中…".into();
@@ -417,6 +453,11 @@ impl Desktop {
         let (action, value) = key.split_once(':').unwrap_or((key, ""));
         let text = self.input.read(cx).value().to_string();
         match action {
+            "text-mode" => {
+                self.compact = false;
+                self.menu.clear();
+                self.input.update(cx, |i, c| i.focus(w, c));
+            }
             "expand" => self.compact = false,
             "more-tools" => self.show_more = !self.show_more,
             "join" => {
@@ -521,6 +562,7 @@ impl Desktop {
                 self.input.update(cx, |i, c| i.set_value("", w, c));
                 self.additional.clear();
                 self.result.clear();
+                self.progress = None;
                 self.status.clear()
             }
             "copy" | "speak" => {
@@ -603,7 +645,9 @@ impl Desktop {
                     self.input.update(cx, |i, c| i.set_value(src.clone(), w, c));
                     self.original = src.clone();
                     self.additional.clear();
+                    self.progress = None;
                     self.result = res.clone();
+                    self.result_scroll.set_offset(Point::default());
                     self.section.clear();
                     self.status = "已载入记录".into()
                 }
@@ -870,6 +914,60 @@ impl Render for Desktop {
             }
             _ => {}
         }
+        let icon =
+            |name: &'static str| svg().path(name).text_color(rgb(t.ink)).size_4().flex_none();
+        let action = |key: &'static str, label: &str, cx: &mut Context<Self>| {
+            let hint = self.tr(label);
+            div()
+                .id(key)
+                .size_8()
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_md()
+                .cursor_pointer()
+                .text_color(rgb(t.ink))
+                .opacity(0.75)
+                .hover(|d| d.bg(rgb(t.line)).opacity(1.))
+                .child(icon(key.split(':').next().unwrap()))
+                .tooltip(move |w, c| {
+                    gpui_component::tooltip::Tooltip::new(hint.clone()).build(w, c)
+                })
+                .on_click(cx.listener(move |s, _, w, c| s.click(key, w, c)))
+        };
+        let hidden_source = self.compact && self.preferences.hide_source;
+        let shortcut = if self.preferences.enter_submit {
+            "Enter"
+        } else if cfg!(target_os = "macos") {
+            "⌘ ↵"
+        } else {
+            "Ctrl ↵"
+        };
+        let primary = |cx: &mut Context<Self>| {
+            let key = if self.busy { "cancel" } else { "translate" };
+            row()
+                .id(key)
+                .flex_none()
+                .justify_center()
+                .h_10()
+                .min_w(px(if wide { 88. } else { 116. }))
+                .px_4()
+                .rounded(px(t.radius))
+                .cursor_pointer()
+                .bg(rgb(t.accent))
+                .text_color(rgb(if t.id == "focus" { t.page } else { 0xffffff }))
+                .hover(|d| d.opacity(0.88))
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(self.tr(if self.busy { "取消" } else { "翻译" })),
+                )
+                .when(!self.busy && !wide, |d| {
+                    d.child(div().text_xs().opacity(0.85).child(shortcut))
+                })
+                .on_click(cx.listener(move |s, _, w, c| s.click(key, w, c)))
+        };
         let panel = |bg| {
             col()
                 .min_w_0()
@@ -1007,70 +1105,150 @@ impl Render for Desktop {
                             )
                             .child(
                                 row()
-                                    .justify_end()
+                                    .justify_between()
                                     .flex_wrap()
-                                    .child(b("tool:paste", "粘贴翻译", false, cx))
-                                    .child(b("join", "合并换行", false, cx))
-                                    .child(b("clear", "清空", false, cx))
-                                    .child(b("speak:in", "朗读", false, cx))
-                                    .child(b("copy:in", "复制", false, cx)),
+                                    .child(
+                                        row()
+                                            .gap_1()
+                                            .child(
+                                                b("tool:paste", "粘贴翻译", false, cx)
+                                                    .px_2()
+                                                    .text_color(rgb(t.accent)),
+                                            )
+                                            .child(action("join", "合并换行", cx))
+                                            .child(action("clear", "清空", cx))
+                                            .child(action("speak:in", "朗读", cx))
+                                            .child(action("copy:in", "复制", cx)),
+                                    )
+                                    .child(primary(cx)),
                             ),
                     )
                     .child(
                         panel(t.active)
                             .child(
                                 div()
-                                    .id("output")
+                                    .relative()
                                     .flex_1()
                                     .min_h_0()
-                                    .overflow_y_scroll()
-                                    .text_lg()
-                                    .when(t.id == "paper", |d| d.font_family("Noto Serif CJK SC"))
-                                    .child(if self.result.is_empty() {
-                                        div().child("译文").into_any_element()
-                                    } else if self.markdown
-                                        && !self.result.contains("![")
-                                        && !self.result.contains('<')
-                                    {
-                                        gpui_component::text::TextView::markdown(
-                                            "result-markdown",
-                                            self.result.clone(),
-                                            w,
-                                            cx,
-                                        )
-                                        .selectable(true)
-                                        .into_any_element()
-                                    } else {
-                                        div().child(self.result.clone()).into_any_element()
-                                    })
-                                    .children(self.additional.iter().map(|(name, value)| {
-                                        col()
-                                            .mt_3()
-                                            .pt_3()
-                                            .border_t_1()
-                                            .border_color(rgb(t.line))
-                                            .child(
+                                    .min_w_0()
+                                    .child(
+                                        div()
+                                            .id("output")
+                                            .size_full()
+                                            .pr_3()
+                                            .overflow_y_scroll()
+                                            .track_scroll(&self.result_scroll)
+                                            .text_lg()
+                                            .when(t.id == "paper", |d| {
+                                                d.font_family("Noto Serif CJK SC")
+                                            })
+                                            .child(if self.result.is_empty() {
                                                 div()
-                                                    .text_sm()
-                                                    .text_color(rgb(t.accent))
-                                                    .child(name.clone()),
-                                            )
-                                            .child(value.clone())
-                                    })),
+                                                    .opacity(0.6)
+                                                    .child(self.tr(if self.busy {
+                                                        "翻译中…"
+                                                    } else {
+                                                        "译文"
+                                                    }))
+                                                    .into_any_element()
+                                            } else if self.markdown
+                                                && !self.result.contains("![")
+                                                && !self.result.contains('<')
+                                            {
+                                                gpui_component::text::TextView::markdown(
+                                                    "result-markdown",
+                                                    self.result.clone(),
+                                                    w,
+                                                    cx,
+                                                )
+                                                .selectable(true)
+                                                .h_auto()
+                                                .into_any_element()
+                                            } else {
+                                                div().child(self.result.clone()).into_any_element()
+                                            })
+                                            .children(self.additional.iter().map(
+                                                |(name, value)| {
+                                                    col()
+                                                        .mt_3()
+                                                        .pt_3()
+                                                        .border_t_1()
+                                                        .border_color(rgb(t.line))
+                                                        .child(
+                                                            div()
+                                                                .text_sm()
+                                                                .text_color(rgb(t.accent))
+                                                                .child(name.clone()),
+                                                        )
+                                                        .child(value.clone())
+                                                },
+                                            )),
+                                    )
+                                    .vertical_scrollbar(&self.result_scroll),
                             )
                             .child(
                                 row()
-                                    .justify_end()
-                                    .child(b("sendword", "发送", true, cx))
-                                    .child(b("save", "收藏", true, cx))
-                                    .child(b("speak:out", "朗读", true, cx))
-                                    .child(b("copy:out", "复制", true, cx)),
+                                    .justify_between()
+                                    .child(
+                                        row()
+                                            .gap_1()
+                                            .child(action("speak:out", "朗读", cx))
+                                            .child(action("copy:out", "复制", cx)),
+                                    )
+                                    .when_some(self.progress, |d, (i, n)| {
+                                        d.child(
+                                            div()
+                                                .text_sm()
+                                                .text_color(rgb(t.accent))
+                                                .child(format!("{i} / {n}")),
+                                        )
+                                    })
+                                    .child(
+                                        row()
+                                            .gap_1()
+                                            .child(action("sendword", "发送", cx))
+                                            .child(action("save", "收藏", cx))
+                                            .when(hidden_source && self.busy, |d| {
+                                                d.child(primary(cx))
+                                            }),
+                                    ),
                             ),
                     ),
             )
             .child(
                 row()
                     .justify_between()
+                    .flex_wrap()
+                    .child(
+                        row().flex_wrap().children(
+                            [
+                                ("text-mode", "text", "文本翻译"),
+                                ("tool:shot", "shot", "截图翻译"),
+                                ("image", "image", "图片翻译"),
+                            ]
+                            .into_iter()
+                            .map(|(key, glyph, label)| {
+                                row()
+                                    .id(key)
+                                    .px_3()
+                                    .py_2()
+                                    .text_sm()
+                                    .rounded(px(t.radius))
+                                    .cursor_pointer()
+                                    .when(key == "text-mode", |d| {
+                                        d.bg(rgb(t.active)).text_color(rgb(t.accent))
+                                    })
+                                    .hover(|d| d.bg(rgb(t.line)))
+                                    .child(icon(glyph).text_color(rgb(if key == "text-mode" {
+                                        t.accent
+                                    } else {
+                                        t.ink
+                                    })))
+                                    .child(self.tr(label))
+                                    .on_click(cx.listener(move |s, _, w, c| s.click(key, w, c)))
+                            }),
+                        ),
+                    )
                     .child(b(
                         "selection",
                         if self.selection {
@@ -1078,25 +1256,23 @@ impl Render for Desktop {
                         } else {
                             "划词助手 · 关"
                         },
-                        false,
+                        self.selection,
                         cx,
-                    ))
-                    .child(
-                        row()
-                            .child(b("tool:shot", "截图翻译", false, cx))
-                            .child(b("image", "图片翻译", false, cx))
-                            .child(if self.busy {
-                                b("cancel", "取消", true, cx)
-                            } else {
-                                b("translate", "翻译 ↵", true, cx)
-                            }),
-                    ),
+                    )),
             )
-            .child(
-                div()
-                    .text_sm()
-                    .text_color(rgb(t.accent))
-                    .child(self.tr(&self.status)),
+            .when(
+                !matches!(
+                    self.status.as_str(),
+                    "" | "翻译完成" | "翻译中…" | "Ctrl + Enter 翻译"
+                ),
+                |d| {
+                    d.child(
+                        div()
+                            .text_sm()
+                            .text_color(rgb(t.accent))
+                            .child(self.tr(&self.status)),
+                    )
+                },
             )
             .into_any_element()
     }
@@ -1109,7 +1285,7 @@ fn main() {
         println!("Hanmeimei GPUI {}", env!("CARGO_PKG_VERSION"));
         return;
     }
-    Application::new().run(|cx| {
+    Application::new().with_assets(icons::Icons).run(|cx| {
         gpui_component::init(cx);
         if std::env::args().any(|arg| arg == "--selection") {
             selection::start(cx);
@@ -1157,4 +1333,15 @@ fn presets() {
     assert_eq!(items.len(), 5);
     assert!(split(&items[2], 820.));
     assert!(!split(&items[2], 610.));
+}
+
+#[::core::prelude::v1::test]
+fn reading_layout_limits() {
+    let t = &themes()[2];
+    assert!(!split(t, 759.));
+    assert!(split(t, 760.));
+    assert_eq!(content_height(2, 900.), 560.);
+    assert_eq!(content_height(40, 900.), 820.);
+    assert_eq!(content_height(40, 690.), 690.);
+    assert_eq!(content_height(40, 500.), 560.);
 }
