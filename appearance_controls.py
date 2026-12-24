@@ -55,6 +55,7 @@ def accent_selector(card,settings,cfg,changed):
         b.setObjectName("accent-"+key);b.setAccessibleName(label);b.setToolTip(label)
         b.setStyleSheet(f"QPushButton {{background:{color};color:white;border-radius:7px;border:1px solid transparent;}} QPushButton:focus {{border:2px solid #937458;}}")
         b.toggled.connect(lambda on,button=b:button.setText('✓' if on else ''))
-        b.setChecked(key==cfg.get("ui_accent","amber"));group.addButton(b,idx);layout.addWidget(b)
+        b.setChecked(key==cfg.get("ui_accent","preset"));group.addButton(b,idx);layout.addWidget(b)
         b.clicked.connect(lambda _,k=key:(settings.setting("ui_accent",k),changed()))
     card.add(holder,'强调色')
+    return group

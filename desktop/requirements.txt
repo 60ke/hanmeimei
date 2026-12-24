@@ -1,0 +1,8 @@
+Pillow>=10
+packaging>=23
+websockets>=12
+pystray>=0.19; sys_platform != "linux"
+pynput>=1.7; sys_platform != "linux"
+pyperclip>=1.8; sys_platform != "linux"
+sounddevice>=0.4; sys_platform != "linux"
+zxing-cpp>=2.2; sys_platform != "linux"

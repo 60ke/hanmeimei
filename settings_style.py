@@ -11,7 +11,16 @@ def colors():
              "ink":"#ededed","active":"#563724","accent":"#ffa05b","track":"#58585b"}
             if dark else {"page":"#f5f5f5","nav":"#fafafa","card":"#ffffff","line":"#e5e5e5",
              "ink":"#191919","active":"#f4e9e0","accent":"#bd5000","track":"#e4e4e4"})
+    from theme_presets import preset
+    p=preset(QApplication.instance().property("hanmeimeiPreset"))
+    if dark == (p["id"]=="focus"):
+        for key in ("page","card","ink","line","active","accent"):
+            c[key]="#"+p[key]
+        c["nav"]=c["page"]
+        c["track"]=c["line"]
     accent=QApplication.instance().property("manggoAccent")
+    if accent=="#"+p["accent"] and dark == (p["id"]=="focus"):
+        return c
     if accent:
         active=QColor(accent);base=QColor(c["page"]);mix=0.25 if dark else 0.085
         c["active"]=QColor.fromRgbF(*(base.getRgbF()[i]*(1-mix)+active.getRgbF()[i]*mix for i in range(3))).name()

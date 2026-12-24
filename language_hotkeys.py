@@ -6,19 +6,7 @@ from PyQt6.QtWidgets import (QComboBox,QDialog,QDialogButtonBox,QFormLayout,QHBo
 from languages import LANGUAGES, CODES
 from hotkeys import PORTABLE
 
-NAMES=dict((tag,name) for name,tag in LANGUAGES)
-
-def action_name(primary,fallback):
-    return 'language-pair/'+primary+'/'+fallback
-
-def bindings(config):
-    actions={}
-    for entry in config.get('language_pairs',[]):
-        if not isinstance(entry,list) or len(entry)!=2:continue
-        primary,fallback=entry
-        if primary in CODES and fallback in CODES and primary!=fallback:
-            actions[action_name(primary,fallback)]=NAMES[primary]+' / '+NAMES[fallback]
-    return actions
+from profile_options import NAMES, action_name, bindings
 
 class PairControls(QWidget):
     def __init__(self,manager,settings):

@@ -1,7 +1,6 @@
 """Bridge the verified native text plugin runtime to the existing translation engine choice."""
 from urllib.parse import quote, unquote
 
-from PyQt6.QtCore import QSignalBlocker
 
 from plugin_runtime import translate_plugin
 from plugins_ui import PluginCatalog
@@ -13,21 +12,6 @@ def engine_id(plugin_id,service_id):
     return PREFIX+quote(plugin_id,safe='')+'/'+quote(service_id,safe='')
 
 
-def populate_plugin_choices(settings):
-    combo = settings.engine
-    current = settings.preferences().get('engine', 'local')
-    with QSignalBlocker(combo):
-        for i in reversed(range(combo.count())):
-            if str(combo.itemData(i)).startswith(PREFIX):
-                combo.removeItem(i)
-        for manifest in PluginCatalog().list():
-            for service in manifest['services']:
-                if service['kind'] == 'translation':
-                    name = service.get('displayName') or service['id']
-                    combo.addItem(f"{manifest['name']} · {name}", engine_id(manifest['id'], service['id']))
-        if isinstance(current,str) and current.startswith(PREFIX) and combo.findData(current)<0:
-            combo.addItem('已卸载的插件服务',current)
-        combo.setCurrentIndex(max(0,combo.findData(current)))
 
 
 def invoke_if_selected(config,text,source,target,*,original=None):
@@ -53,16 +37,6 @@ def plugin_services(kind):
     return items
 
 
-def populate_service_choices(combo,kind,current):
-    with QSignalBlocker(combo):
-        wanted=current or combo.currentData()
-        for index in reversed(range(combo.count())):
-            if str(combo.itemData(index)).startswith(PREFIX):combo.removeItem(index)
-        for name,identifier in plugin_services(kind):combo.addItem(name,identifier)
-        if isinstance(wanted,str) and wanted.startswith(PREFIX) and combo.findData(wanted)<0:
-            combo.addItem('已卸载的插件服务',wanted)
-        index=combo.findData(wanted)
-        if index>=0:combo.setCurrentIndex(index)
 
 
 def split_id(identifier):
@@ -152,3 +126,9 @@ def run_selection_action(identifier,text,precheck=False):
             raise ValueError('清单未授权此桌面操作')
         if not isinstance(event.get('value'),str) or len(event['value'])>1024**2:raise ValueError('桌面操作内容无效')
     return result
+
+def __getattr__(name):
+    if name in ('populate_plugin_choices', 'populate_service_choices'):
+        import legacy_plugin_choice
+        return getattr(legacy_plugin_choice, name)
+    raise AttributeError(name)

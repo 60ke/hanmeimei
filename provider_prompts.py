@@ -1,7 +1,5 @@
 """Role-aware prompt editing and mapping to three public message APIs."""
 import re
-from PyQt6.QtWidgets import (QComboBox,QWidget,QHBoxLayout,QLabel,QPlainTextEdit,
-    QPushButton,QTableWidget,QVBoxLayout)
 ROLES=('system','user','assistant')
 
 def validate(rows):
@@ -12,34 +10,6 @@ def validate(rows):
             raise ValueError('每条提示消息需要有效角色和内容')
     return rows
 
-class PromptEditor(QWidget):
-    def __init__(self,rows,parent=None):
-        super().__init__(parent)
-        layout=QVBoxLayout(self)
-        layout.setContentsMargins(0,0,0,0)
-        self.table=QTableWidget(0,2);self.table.setHorizontalHeaderLabels(['角色','消息内容'])
-        self.table.horizontalHeader().setStretchLastSection(True);layout.addWidget(self.table)
-        for row in rows:self.append(row)
-        row=QHBoxLayout();layout.addLayout(row)
-        for label,fn in [('添加消息',lambda:self.append({'role':'user','content':''})),('删除',self.remove),('上移',lambda:self.move(-1)),('下移',lambda:self.move(1))]:
-            b=QPushButton(label);b.clicked.connect(fn);row.addWidget(b)
-        self.status=QLabel('支持 {text}、{source_language}、{target_language}、{recognition_language} 等变量。');layout.addWidget(self.status)
-    def append(self,row):
-        i=self.table.rowCount();self.table.insertRow(i)
-        role=QComboBox();role.addItems(ROLES);role.setCurrentText(row['role'])
-        content=QPlainTextEdit(row['content'])
-        self.table.setCellWidget(i,0,role);self.table.setCellWidget(i,1,content);self.table.setRowHeight(i,70);self.table.setCurrentCell(i,0)
-    def remove(self):
-        index=self.table.currentRow()
-        if index>=0:self.table.removeRow(index)
-    def values(self):
-        return [{'role':self.table.cellWidget(i,0).currentText(),'content':self.table.cellWidget(i,1).toPlainText()} for i in range(self.table.rowCount())]
-    def move(self,delta):
-        src=self.table.currentRow();dest=src+delta;rows=self.values()
-        if src<0 or dest<0 or dest>=len(rows):return
-        rows[src],rows[dest]=rows[dest],rows[src];self.table.setRowCount(0)
-        for row in rows:self.append(row)
-        self.table.setCurrentCell(dest,0)
 def apply(kind,data,rows,variables,image=None):
     if not rows:return
     # Single-pass substitution leaves braces inside the input text untouched.
@@ -68,3 +38,9 @@ def apply(kind,data,rows,variables,image=None):
             parts=[{'text':m['content']}]
             if image and i==user:parts.append({'inlineData':{'mimeType':'image/png','data':image}})
             data['contents'].append({'role':'model' if m['role']=='assistant' else 'user','parts':parts})
+
+def __getattr__(name):
+    if name in ('PromptEditor',):
+        import legacy_provider_prompts
+        return getattr(legacy_provider_prompts, name)
+    raise AttributeError(name)

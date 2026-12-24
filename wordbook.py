@@ -4,8 +4,6 @@ import json
 import sys
 import urllib.request
 from pathlib import Path
-from PyQt6.QtCore import QProcess
-from PyQt6.QtWidgets import QDialog,QDialogButtonBox,QFormLayout,QLabel,QLineEdit,QPushButton
 from network import opener
 from services_ui import NoRedirect
 from backup_tools import atomic_write
@@ -49,6 +47,8 @@ def add_eudic(config,source,endpoint=EUDIC_URL):
         if response.status!=201:raise ValueError(result.get('message','未能写入生词本'))
 
 def configure_eudic(parent):
+    from PyQt6.QtCore import QProcess
+    from PyQt6.QtWidgets import QDialog,QDialogButtonBox,QFormLayout,QLabel,QLineEdit,QPushButton
     from PyQt6.QtWidgets import QComboBox
     path=config_path('eudic')
     cfg=json.loads(path.read_text()) if path.is_file() else {}
@@ -68,6 +68,8 @@ def configure_eudic(parent):
     return dialog.exec()
 
 def configure(parent):
+    from PyQt6.QtCore import QProcess
+    from PyQt6.QtWidgets import QDialog,QDialogButtonBox,QFormLayout,QLabel,QLineEdit,QPushButton
     path=config_path()
     values=json.loads(path.read_text()) if path.exists() else DEFAULTS
     win=QDialog(parent);win.setWindowTitle('添加生词本服务 · Anki')
@@ -87,6 +89,8 @@ def configure(parent):
     return win.exec()
 
 def export_selected(page,kind="anki"):
+    from PyQt6.QtCore import QProcess
+    from PyQt6.QtWidgets import QDialog,QDialogButtonBox,QFormLayout,QLabel,QLineEdit,QPushButton
     from translate import prefs
     if kind in prefs().get("wordbook_disabled",[]):
         page.wordbook_status.setText("此生词本服务已禁用。");return
@@ -104,6 +108,8 @@ def export_selected(page,kind="anki"):
     page.wordbook_job.closeWriteChannel()
 
 def attach(page,layout):
+    from PyQt6.QtCore import QProcess
+    from PyQt6.QtWidgets import QDialog,QDialogButtonBox,QFormLayout,QLabel,QLineEdit,QPushButton
     from PyQt6.QtWidgets import QHBoxLayout
     row=QHBoxLayout();layout.addLayout(row);row.addStretch()
     for label,fn in [('添加生词本服务',lambda:configure(page)),('写入 Anki',lambda:export_selected(page)),('配置欧路词典',lambda:configure_eudic(page)),('写入欧路词典',lambda:export_selected(page,'eudic'))]:

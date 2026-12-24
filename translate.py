@@ -19,7 +19,7 @@ HOME = Path.home()
 MODELS = HOME / '.local/share/manggo-replica/offline'
 DATA = HOME / '.local/share/manggo-replica'
 DEPS = HOME / '.local/lib/manggo-replica/deps/usr'
-ENV = dict(os.environ, PATH=f"{DEPS}/bin:{os.environ['PATH']}", LD_LIBRARY_PATH=str(DEPS/'lib/x86_64-linux-gnu'), GGML_BACKEND_PATH=str(DEPS/'lib/x86_64-linux-gnu/ggml/backends0/libggml-cpu-alderlake.so'))
+ENV = dict(os.environ, PATH=f"{DEPS}/bin{os.pathsep}{os.environ['PATH']}", LD_LIBRARY_PATH=str(DEPS/'lib/x86_64-linux-gnu'), GGML_BACKEND_PATH=str(DEPS/'lib/x86_64-linux-gnu/ggml/backends0/libggml-cpu-alderlake.so'))
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'manggo-replica'
 ACTIONS = {
     'local': '输入翻译', 'field': '输入框快捷转译', 'local-selection': '划词翻译',
@@ -130,7 +130,8 @@ def recognize(path,tsv=False,*,engine_override=None):
     if cfg.get('ocr_engine')=='ordered':
         from service_order import run as try_services
         return try_services(CONFIG,'ocr',lambda ident:recognize(path,tsv,engine_override=ident))
-    engine=cfg.get('ocr_engine','paddle')
+    default = 'paddle' if sys.platform == 'linux' else 'tesseract'
+    engine=cfg.get('ocr_engine',default)
     if engine.startswith('mplugin:'):
         from plugin_choice import recognize_if_selected
         result=recognize_if_selected(cfg,path,tsv=tsv)
@@ -141,7 +142,10 @@ def recognize(path,tsv=False,*,engine_override=None):
         import paddle_recognize
         result=paddle_recognize.recognize(path,tsv,cfg.get('paddle_language','auto'))
     else:
-        cmd=['tesseract',path,'stdout','--tessdata-dir',MODELS/'tessdata','-l',prefs().get('ocr_language','chi_sim+eng')]
+        cmd=['tesseract',path,'stdout']
+        if (MODELS/'tessdata').is_dir():
+            cmd.extend(['--tessdata-dir',MODELS/'tessdata'])
+        cmd.extend(['-l',cfg.get('ocr_language','chi_sim+eng')])
         if tsv:cmd.extend(['-c','tessedit_create_tsv=1'])
         result=run(cmd,capture_output=True,text=True,timeout=90).stdout.strip()
     if not tsv and cfg.get("ocr_join_lines"):
@@ -160,19 +164,24 @@ def capture(path):
         directory=DATA/'captures';directory.mkdir(mode=0o700,exist_ok=True)
         shutil.copyfile(path,directory/f'{time.time_ns()}.png')
 
-def overlay(path,dest):
+def overlay(path,dest,translator=None):
     im=Image.open(path).convert('RGB')
     groups={}
     for r in csv.DictReader(io.StringIO(recognize(path,True)),delimiter='\t'):
         if r['level']=='5' and (r.get('text') or '').strip():groups.setdefault((r['block_num'],r['par_num'],r['line_num']),[]).append(r)
     if not groups:raise ValueError('图片中没有识别到文字')
-    fontfile=run(['fc-match','-f','%{file}','sans:lang=zh'],capture_output=True,text=True).stdout
+    if sys.platform == 'darwin':
+        fontfile = '/System/Library/Fonts/PingFang.ttc'
+    elif sys.platform == 'win32':
+        fontfile = str(Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/msyh.ttc')
+    else:
+        fontfile=run(['fc-match','-f','%{file}','sans:lang=zh'],capture_output=True,text=True).stdout
     source_lines, translated_lines = [], []
     from overlay_layout import paragraphs,fit
     for block in paragraphs(groups.values(),prefs().get('ocr_merge_paragraphs',True)):
         x,y,right,bottom=block['box']
         source_line=' '.join(block['lines'])
-        t=translate(source_line)
+        t=(translator or translate)(source_line)
         source_lines.append(source_line)
         translated_lines.append(t)
         font,lines,step=fit(t,fontfile,block['height'],max(1,right-x),max(1,bottom-y))
@@ -209,7 +218,9 @@ def show_result(text,force=False):
     from PyQt6.QtWidgets import QApplication,QDialog,QVBoxLayout,QPlainTextEdit,QPushButton
     app=QApplication.instance() or QApplication([]);win=QDialog();win.setWindowTitle('韩梅梅 · 结果');win.resize(590,350);layout=QVBoxLayout(win);edit=QPlainTextEdit(text);layout.addWidget(edit);button=QPushButton('复制结果');button.clicked.connect(lambda:copy(edit.toPlainText()));layout.addWidget(button);win.exec()
 
-from active_target import active_window
+def active_window():
+    from active_target import active_window as current
+    return current()
 
 def open_translation(text,kind):
     subprocess.run([sys.executable,str(Path(__file__).with_name("app.py")),"--input",kind],

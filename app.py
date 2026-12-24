@@ -3,6 +3,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __name__ == "__main__" and "--gpui" in sys.argv:
+    import os
+    os.execv(sys.executable,[sys.executable,str(Path(__file__).with_name("desktop_host.py")),*sys.argv[1:]])
+
 from PyQt6.QtCore import QProcessEnvironment, QProcess, Qt, QTimer, QEvent, pyqtSignal
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
@@ -60,12 +64,17 @@ class Translator(QMainWindow):
         layout.setContentsMargins(36, 30, 36, 36)
         layout.setSpacing(6)
         actions = QMenu(self)
+        tray_menu = QMenu(self)
+        quick = {}
         for key, label in translate.ACTIONS.items():
             if key == "local":
-                actions.addAction(label, self.present)
+                quick[key] = actions.addAction(label, self.present)
             else:
-                actions.addAction(label, lambda checked=False, k=key: subprocess.Popen(
+                quick[key] = actions.addAction(label, lambda checked=False, k=key: subprocess.Popen(
                     [sys.executable, str(ROOT / "translate.py"), k]))
+        for key in ("local", "shot", "ocr"):
+            tray_menu.addAction(quick[key])
+        tray_menu.addSeparator()
         tools = QToolButton()
         tools.setText("工具")
         tools.setMenu(actions)
@@ -76,6 +85,12 @@ class Translator(QMainWindow):
         pin.setAccessibleName("固定翻译窗口")
         pin.setChecked(bool(translate.prefs().get("pinned")))
         header.addWidget(compact(pin,"固定翻译窗口","⚑",24))
+        header.addWidget(tools)
+        header.addStretch()
+        logo = QLabel()
+        logo.setPixmap(QIcon(str(ROOT / "assets/hanmeimei/theme-icon.png")).pixmap(24, 24))
+        header.addWidget(logo)
+        header.addWidget(QLabel("韩梅梅"))
         header.addStretch()
         settings = QPushButton("⚙")
         settings.setAccessibleName("打开设置")
@@ -155,7 +170,7 @@ class Translator(QMainWindow):
         self.tray.setToolTip("韩梅梅")
         from selection import SelectionBar
         self.selection_bar = SelectionBar(self)
-        selection = actions.addAction("启用划词助手")
+        selection = tray_menu.addAction("划词助手")
         selection.setCheckable(True)
         selection.toggled.connect(self.selection_bar.enable)
         self.selection_action = selection
@@ -181,13 +196,18 @@ class Translator(QMainWindow):
         self.hotkeys.set_active(self.shortcuts_enabled)
         hotkey_toggle.toggled.connect(self.hotkeys.set_active)
         QApplication.instance().aboutToQuit.connect(self.hotkeys.close)
-        actions.addAction("打开设置", self.open_settings)
-        self.tray.setContextMenu(actions)
+        tray_menu.addAction("设置", self.open_settings)
+        self.tray.setContextMenu(tray_menu)
         self.actions_menu = actions
         self.tray.activated.connect(lambda reason: self.tray_click() if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
-        actions.addSeparator()
-        actions.addAction("退出", QApplication.quit)
+        tray_menu.addSeparator()
+        tray_menu.addAction("退出", QApplication.quit)
         self.tray.show()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        from translation_style import update_columns
+        update_columns(self)
 
     def save_preference(self, key, value):
         import json, tempfile, os

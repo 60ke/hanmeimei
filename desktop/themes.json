@@ -1,0 +1,7 @@
+[
+ {"id":"native","name":"极简原生","page":"f6f7fa","card":"ffffff","ink":"181c25","line":"d8dee9","accent":"1164df","active":"e4efff","radius":10,"layout":"stack"},
+ {"id":"focus","name":"键盘优先","page":"1d1d21","card":"28282e","ink":"f7f7fa","line":"46464e","accent":"ff837c","active":"3e282f","radius":7,"layout":"stack"},
+ {"id":"reading","name":"双栏阅读","page":"f1f5fc","card":"ffffff","ink":"152043","line":"ccd7ed","accent":"334ab2","active":"e7efff","radius":8,"layout":"split"},
+ {"id":"mint","name":"轻盈柔和","page":"f4f9f8","card":"ffffff","ink":"10392f","line":"d4e6e1","accent":"087052","active":"def6eb","radius":18,"layout":"stack"},
+ {"id":"paper","name":"教材印记","page":"f6ead7","card":"fffaf0","ink":"35281e","line":"d6c5aa","accent":"a53a22","active":"f7e1ce","radius":5,"layout":"stack"}
+]

@@ -1,6 +1,6 @@
 """Append-only vocabulary revisions. Independent devices never overwrite a shared manifest."""
 import argparse
-import fcntl
+from profile_lock import exclusive
 import json
 from pathlib import Path
 import re
@@ -135,7 +135,7 @@ def sync(store, remote, scope, restore=None):
     # Persist the baseline in the same transaction as vocabulary edits. Remote
     # operations run outside the transaction so users can keep adding words.
     with (store.path.parent/'vocabulary-sync.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        exclusive(lock)
         names=remote.versions()
         if restore and restore not in names:
             raise ValueError('该版本不存在')

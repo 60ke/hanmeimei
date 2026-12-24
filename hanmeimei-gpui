@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+base="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+if [ -z "${HANMEIMEI_BIN:-}" ]; then
+  for file in "$base"/desktop/hanmeimei-desktop "$base"/desktop/target/release/hanmeimei-desktop "$base"/desktop/target/debug/hanmeimei-desktop; do
+    if [ -x "$file" ]; then export HANMEIMEI_BIN="$file"; break; fi
+  done
+fi
+[ -x "${HANMEIMEI_BIN:-}" ] || { echo "请先在 desktop 目录运行 cargo build --locked" >&2; exit 1; }
+exec /usr/bin/python3 "$base/desktop_host.py" "$@"

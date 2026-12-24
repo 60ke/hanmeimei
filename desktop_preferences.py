@@ -1,0 +1,669 @@
+"""UI-neutral preference panels. Only allow documented keys and operations."""
+
+import json, uuid
+from pathlib import Path
+import translate
+from services_ui import ServiceStore, PROVIDERS
+from plugins_ui import PluginCatalog
+from backup_tools import SECTIONS, atomic_write
+from glossary_terms import load, read_rows, serialize, HEADER
+from service_order import choices, records, save_order
+
+FLAGS = {
+    "render_markdown": ("渲染 Markdown 译文", False),
+    "auto_copy": ("翻译后自动复制", False),
+    "remember_source": ("记住上次原文", False),
+    "glossary_enabled": ("使用术语库", True),
+    "join_lines": ("合并单个换行", False),
+    "split_underscore": ("拆分下划线", False),
+    "split_hyphen": ("拆分连字符", False),
+    "split_lower_camel": ("拆分小驼峰", False),
+    "split_upper_camel": ("拆分大驼峰", False),
+    "ocr_join_lines": ("识别后合并换行", False),
+    "ocr_auto_copy": ("识别后自动复制", False),
+    "save_captures": ("保存截图", False),
+    "ocr_merge_paragraphs": ("图片翻译合并段落", True),
+    "notify_auto_copy": ("自动复制通知", False),
+    "disable_fullscreen_shortcuts": ("全屏时暂停快捷键", False),
+}
+
+
+def save(**values):
+    atomic_write(
+        translate.CONFIG / "settings.json",
+        json.dumps(translate.prefs() | values, ensure_ascii=False).encode(),
+    )
+
+
+def field(title, key, value="", secret=False):
+    return dict(title=title, key=key, value=str(value), secret=secret)
+
+
+def link(title, key, active=False):
+    return dict(title=title, key=key, active=active)
+
+
+def sections(host, page):
+    cfg = translate.prefs()
+    buttons = []
+    fields = []
+    note = ""
+    submit = ""
+
+    def add(label, key, on=False):
+        buttons.append(link(label, key, on))
+
+    def edit(label, key, value="", secret=False):
+        fields.append(field(label, key, value, secret))
+
+    kind, _, ident = page.partition(":")
+    if kind == "advanced":
+        for key, label in [
+            ("translation", "翻译服务"),
+            ("ocr", "图片识别"),
+            ("speech", "语音朗读"),
+            ("general", "文本与行为"),
+            ("keys", "全局快捷键"),
+            ("glossary", "术语库"),
+            ("plugins", "插件管理"),
+            ("backup", "备份与恢复"),
+            ("sync", "生词同步"),
+            ("network", "网络代理"),
+            ("retention", "历史记录"),
+            ("voice", "语音输入"),
+            ("wordbooks", "生词服务"),
+            ("webdav", "WebDAV 备份"),
+            ("languages", "常用语言"),
+            ("appearance", "窗口与启动"),
+        ]:
+            add(label, "open:" + key)
+        note = "服务和偏好会沿用当前用户的数据。"
+    elif kind == "selectionfilter":
+        for mode, label in [("deny", "排除下列应用"), ("allow", "仅在下列应用启用")]:
+            add(label, "filter:" + mode, cfg.get("selection_filter", "deny") == mode)
+        edit(
+            "应用 ID · 使用英文逗号分隔",
+            "apps",
+            ",".join(cfg.get("selection_apps", [])),
+        )
+        submit = "保存应用范围"
+    elif kind == "general":
+        add("划词应用范围", "open:selectionfilter")
+        for key, (title, default) in FLAGS.items():
+            add(title, "flag:" + key, cfg.get(key, default))
+        note = "高亮的选项已开启。"
+    elif kind in ("translation", "ocr", "speech"):
+        from speech_cloud import settings
+
+        key = {"translation": "engine", "ocr": "ocr_engine", "speech": "service"}[kind]
+        val = (
+            settings(translate.CONFIG).get(key, "")
+            if kind == "speech"
+            else cfg.get(key, "local" if kind == "translation" else "paddle")
+        )
+        for label, code in choices(translate.CONFIG, kind) + [
+            ("按服务顺序尝试", "ordered")
+        ]:
+            add(label, "use:" + code, code == val)
+        add("调整顺序", "open:order:" + kind)
+        add("添加服务", "open:new:" + kind)
+        for item in ServiceStore().list():
+            add("编辑 " + item["name"], "open:edit:" + item["id"])
+        if kind == "translation":
+            add("安装 ECDICT 离线词典", "confirm:dictionary")
+            add("安装扩展词典", "confirm:dictionary_extended")
+        if kind == "speech":
+            add("本地音色和语速", "open:voiceout")
+        if kind == "ocr":
+            add("识别语言", "open:ocrlang")
+        note = "选择后立即保存。主窗切到「已配置服务」后使用这里的翻译服务。"
+    elif kind == "order":
+        pairs = records(translate.CONFIG, ident)
+        lookup = {code: name for name, code in choices(translate.CONFIG, ident)}
+        for code in lookup:
+            if code not in dict(pairs):
+                pairs.append((code, False))
+        for i, (code, on) in enumerate(pairs):
+            add(f"{i + 1}  " + lookup.get(code, code), "enabled:" + str(i), on)
+            if i:
+                add("↑ " + lookup.get(code, code), "up:" + str(i))
+        note = "点击名称启用或停用，点击箭头前移。"
+    elif kind == "new":
+        import vendor_services, vendor_speech
+        from services_ui import IMAGE_SERVICES
+
+        for k, (label, _) in PROVIDERS.items():
+            if ident == "ocr" and k not in IMAGE_SERVICES:
+                continue
+            if (ident == "speech") != (k in vendor_speech.TTS):
+                continue
+            if ident == "translation" and k in vendor_services.OCR:
+                continue
+            add(label, "open:create:" + ident + ":" + k)
+    elif kind in ("create", "edit"):
+        if kind == "edit":
+            item = ServiceStore().load(ident)
+            add("删除此服务", "confirm:remove_service")
+        else:
+            purpose, k = ident.split(":", 1)
+            name, url = PROVIDERS[k]
+            item = dict(name=name, endpoint=url, model="")
+        edit("服务名称", "name", item["name"])
+        edit("API 地址", "endpoint", item["endpoint"])
+        edit("模型 / 帐户标识", "model", item["model"])
+        edit("API Key · 留空保留已有密钥", "token", "", True)
+        edit(
+            "高级参数 JSON",
+            "options",
+            json.dumps(item.get("options", {}), ensure_ascii=False),
+        )
+        submit = "保存服务"
+    elif kind == "network":
+        for code, label in [
+            ("system", "跟随系统"),
+            ("direct", "直接连接"),
+            ("manual", "手动代理"),
+        ]:
+            add(label, "proxy:" + code, cfg.get("proxy_mode", "system") == code)
+        edit("代理地址", "proxy_url", cfg.get("proxy_url", ""))
+        submit = "保存地址"
+    elif kind == "ocrlang":
+        edit("Tesseract 语言", "ocr_language", cfg.get("ocr_language", "chi_sim+eng"))
+        edit("Paddle 语言", "paddle_language", cfg.get("paddle_language", "auto"))
+        submit = "保存识别语言"
+    elif kind == "voice":
+        if __import__("sys").platform == "linux":
+            import asr_models
+
+            for value, label in [
+                ("hold", "按住快捷键录音"),
+                ("toggle", "再次按键结束"),
+            ]:
+                add(
+                    label, "trigger:" + value, cfg.get("voice_trigger", "hold") == value
+                )
+            edit("麦克风 · 留空使用默认设备", "microphone", cfg.get("microphone", ""))
+            for model in asr_models.MODELS_BY_ID:
+                add(
+                    model, "asr:" + model, cfg.get("asr_model", "whisper-tiny") == model
+                )
+            add("下载 / 校验语音模型", "confirm:download_asr")
+        for value, label in [
+            ("preview", "预览"),
+            ("copy", "复制"),
+            ("paste", "写入原输入框"),
+        ]:
+            add(label, "delivery:" + value, cfg.get("voice_output", "preview") == value)
+        edit(
+            "语音语言 · auto / zh / en",
+            "voice_language",
+            cfg.get("voice_language", "auto"),
+        )
+        edit("菜单录音时长（秒）", "seconds", cfg.get("seconds", 6))
+        edit(
+            "Whisper 模型文件",
+            "whisper_path",
+            cfg.get("whisper_path", str(translate.MODELS / "ggml-tiny.bin")),
+        )
+        submit = "保存录音设置"
+    elif kind == "voiceout":
+        from speech_service import SpeechStore
+
+        voice = next(iter(SpeechStore().list()), {})
+        edit("eSpeak 音色", "voice", voice.get("voice", "en-us"))
+        edit("语速", "speed", voice.get("speed", 175))
+        submit = "保存系统音色"
+    elif kind == "retention":
+        from records import KINDS
+
+        for k, on in host.store.enabled().items():
+            add(KINDS.get(k, k), "retain:" + k, on)
+        edit("最大历史条数", "limit", host.store.max_entries())
+        submit = "确认调整并清理超出部分"
+    elif kind == "keys":
+        if not host.keys:
+            note = "当前会话未提供系统快捷键服务。"
+        else:
+            for key, label in host.keys.actions.items():
+                add(label + "  " + host.keys.text(key), "open:key:" + key)
+    elif kind == "key":
+        edit(host.keys.actions[ident], "shortcut", host.keys.text(ident))
+        submit = "应用快捷键"
+        note = "例如 Alt+G，留空解除绑定。"
+    elif kind == "glossary":
+        add("新增术语", "open:term")
+        add("导入 CSV", "file:terms")
+        add("导出 CSV", "file:termsout")
+        for i, (key, (value, on)) in enumerate(load(translate.CONFIG).items()):
+            add(key[0] + " → " + value, "open:term:" + str(i), on)
+    elif kind == "term":
+        entry = (
+            list(serialize(load(translate.CONFIG)))[int(ident)]
+            if ident
+            else ["", "", "*", "*", "1"]
+        )
+        for title, k, v in zip(
+            HEADER, ["word", "translation", "src", "dst", "flag"], entry
+        ):
+            edit(title, k, v)
+        if ident:
+            add("删除术语", "confirm:remove_term")
+        note = "语言代码可填 en、zh-CN 或 *。启用填 1，停用填 0。"
+        submit = "保存术语"
+    elif kind == "plugins":
+        add("安装 .mplugin", "file:install")
+        for pkg in PluginCatalog().list():
+            add(pkg.get("displayName") or pkg["id"], "open:plugin:" + pkg["id"])
+        note = "仅安装信任的插件。服务仍由原有隔离运行时执行。"
+    elif kind == "plugin":
+        cat = PluginCatalog()
+        pkg = next(i for i in cat.list() if i["id"] == ident)
+        for service in pkg["services"]:
+            add(
+                service["id"],
+                "open:pluginsettings:" + json.dumps([ident, service["id"]]),
+            )
+        if pkg.get("updateUrl"):
+            add("检查更新", "checkupdate")
+        add("卸载插件", "confirm:remove_plugin")
+    elif kind == "pluginsettings":
+        shared, local = PluginCatalog().settings(*json.loads(ident))
+        edit("共享配置 JSON", "shared", json.dumps(shared), True)
+        edit("服务配置 JSON", "local", json.dumps(local), True)
+        submit = "保存插件配置"
+    elif kind == "backup":
+        add("创建本地备份", "backup")
+        add("从文件恢复", "file:restore")
+        add("导出生词 CSV", "file:bookout")
+        add("导入生词 CSV", "file:bookin")
+        note = "备份包括配置、术语、插件、历史及生词，服务密钥不导出。恢复前会保留当前快照。"
+    elif kind == "vision":
+        import capture_api
+
+        for service in capture_api.vision_services():
+            add("使用 " + service["name"], "open:visionask:" + service["id"])
+        if not buttons:
+            note = "请先在翻译服务中配置支持图片的模型。"
+    elif kind == "visionask":
+        edit("问题", "question", "请描述这张图片中的内容。")
+        note = "提交后当前图片和问题会发送至所选服务。"
+        submit = "发送图片并提问"
+    elif kind == "languages":
+        from languages import LANGUAGES
+        from language_options import enabled_codes
+
+        selected = enabled_codes(cfg)
+        for label, code in LANGUAGES[1:]:
+            add(label, "lang:" + code, code in selected)
+        note = "已开启的语言会优先显示在翻译窗口中。"
+    elif kind == "appearance":
+        for k, label in [
+            ("open_settings_on_start", "启动时打开设置"),
+            ("remember_source", "保留最近原文"),
+            ("gpui_pin", "启动时置顶"),
+            ("gpui_background", "启动时收至托盘"),
+        ]:
+            add(label, "appearance:" + k, cfg.get(k, False))
+        note = "窗口置顶与启动选项在下次启动时生效。"
+    elif kind == "wordbooks":
+        add("AnkiConnect", "open:anki")
+        add("欧路词典", "open:eudic")
+        add("安装生词插件", "open:plugins")
+        note = "在翻译结果下方点击「发送」选择目标，确认后仅导出当前词条。"
+    elif kind == "sendword":
+        from plugin_choice import plugin_services
+        import wordbook
+
+        for label, k in [
+            ("AnkiConnect", "anki"),
+            ("欧路词典", "eudic"),
+        ] + plugin_services("wordbook"):
+            if k.startswith("mplugin:") or wordbook.config_path(k).exists():
+                add("发送至 " + label, "confirm:exportword:" + k)
+        add("配置生词服务", "open:wordbooks")
+        note = "仅发送本次原文与译文。"
+    elif kind in ("anki", "eudic", "webdav"):
+        import wordbook
+
+        file = translate.CONFIG / (kind + ".json")
+        obj = json.loads(file.read_text()) if file.exists() else {}
+        defaults = {
+            "webdav": {"url": "", "username": "", "password": ""},
+            "anki": wordbook.DEFAULTS,
+            "eudic": {"category": "0", "language": "en", "token": ""},
+        }[kind]
+        labels = dict(
+            url="目录地址",
+            username="用户名",
+            password="密码",
+            endpoint="AnkiConnect 地址",
+            deck="牌组",
+            model="笔记类型",
+            front="正面字段",
+            back="背面字段",
+            key="API Key",
+            category="生词本 ID",
+            language="语言",
+            token="令牌",
+        )
+        for k, v in defaults.items():
+            secret = k in ("key", "token", "password")
+            edit(labels[k], k, "" if secret else obj.get(k, v), secret)
+        submit = "保存配置"
+        note = "密钥留空会保留原值。"
+        if kind == "webdav" and obj:
+            add("浏览远程备份", "listdav")
+            add("上传当前备份", "confirm:upload")
+    elif kind == "sync":
+        import vocabulary_sync as vs
+
+        for key, title in vs.PROVIDERS.items():
+            add(title, "open:remote:" + key, key in vs.connections())
+        note = "同步由你手动发起，需要 gh 或已配置的 rclone。"
+    elif kind == "remote":
+        import vocabulary_sync as vs
+
+        edit("私密 Gist ID 或远程路径", "remote", vs.connections().get(ident, ""))
+        submit = "验证并连接"
+        if ident == "gist":
+            add("创建私密 Gist", "confirm:create_gist")
+        if ident in vs.connections():
+            add("同步生词", "confirm:sync")
+    return dict(panel=page, fields=fields, buttons=buttons, note=note, submit=submit)
+
+
+def write_terms(items):
+    atomic_write(
+        translate.CONFIG / "glossary.tsv",
+        "".join("\t".join(r) + "\n" for r in serialize(items)).encode(),
+    )
+
+
+def change(host, page, cmd, f):
+    cfg = translate.prefs()
+    kind, _, ident = page.partition(":")
+    action, _, key = cmd.partition(":")
+    msg = "已保存"
+    if action == "flag" and key in FLAGS:
+        value = not cfg.get(key, FLAGS[key][1])
+        save(
+            **(
+                {key: value, "copy_result_mode": "translated" if value else "off"}
+                if key == "auto_copy"
+                else {key: value}
+            )
+        )
+    elif action in ("dictionary", "dictionary_extended"):
+        import english_dictionary, sys
+
+        args = [sys.executable, english_dictionary.__file__] + (
+            ["--extended"] if action == "dictionary_extended" else []
+        )
+        host.start(
+            lambda: dict(status=host.run(args, timeout=3600) or "词典已安装"),
+            "正在准备离线词典…",
+        )
+        return
+    elif action == "trigger" and key in ("hold", "toggle"):
+        save(voice_trigger=key)
+    elif action == "delivery" and key in ("preview", "copy", "paste"):
+        save(voice_output=key)
+    elif action == "asr":
+        import asr_models
+
+        if key in asr_models.MODELS_BY_ID:
+            save(asr_model=key)
+    elif action == "download_asr":
+        import asr_models
+
+        model = cfg.get("asr_model", "whisper-tiny")
+        host.start(
+            lambda: dict(
+                status=host.run(
+                    [__import__("sys").executable, asr_models.__file__, model],
+                    timeout=3600,
+                )
+                or "语音模型已就绪"
+            ),
+            "正在准备语音模型…",
+        )
+        return
+    elif action == "lang":
+        from language_options import enabled_codes
+        from languages import LANGUAGES
+
+        codes = enabled_codes(cfg)
+        if key in codes:
+            codes.remove(key)
+        else:
+            codes.append(key)
+        if not codes:
+            raise ValueError("请至少保留一种语言")
+        save(enabled_languages=codes)
+        host.send(
+            languages=sorted(
+                LANGUAGES, key=lambda item: item[1] != "auto" and item[1] not in codes
+            )
+        )
+    elif action == "appearance" and key in (
+        "open_settings_on_start",
+        "remember_source",
+        "gpui_pin",
+        "gpui_background",
+    ):
+        save(**{key: not cfg.get(key, False)})
+    elif action == "checkupdate":
+        import plugin_updates
+
+        item = PluginCatalog().metadata(ident)
+        update = plugin_updates.check(item)
+        if update:
+            host.update = (item, update)
+            host.send(
+                panel=page,
+                buttons=[link("安装 " + update["version"], "confirm:installupdate")],
+                note=update.get("notes", "")[:400],
+            )
+            return
+        msg = "已是最新版本"
+    elif action == "installupdate":
+        import plugin_updates
+
+        plugin_updates.install(PluginCatalog(), *host.update)
+        host.update = None
+        msg = "插件已更新"
+    elif action == "exportword":
+        import wordbook
+
+        source, result = host.export_word
+        if key.startswith("mplugin:"):
+            from plugin_choice import add_word_if_selected
+
+            add_word_if_selected(key, source, result)
+        elif key == "anki":
+            wordbook.add(json.loads(wordbook.config_path().read_text()), source, result)
+        elif key == "eudic":
+            wordbook.add_eudic(
+                json.loads(wordbook.config_path(key).read_text()), source
+            )
+        msg = "已发送"
+    elif action in ("listdav", "upload", "getdav"):
+        from webdav_backup import WebDAV
+
+        dav = WebDAV(**json.loads((translate.CONFIG / "webdav.json").read_text()))
+        if action == "upload":
+            dav.upload(host.backups.snapshot(SECTIONS))
+            msg = "备份已上传"
+        if action == "listdav":
+            host.send(
+                panel="webdav",
+                buttons=[link(name, "getdav:" + name) for name in dav.list()],
+                note="选择备份以下载并校验，恢复前需要确认。",
+            )
+            return
+        if action == "getdav":
+            path = dav.download(key, Path(host.temp.name))
+            host.send(**host.file("restore", [path]))
+            return
+    elif action == "filter" and key in ("allow", "deny"):
+        save(selection_filter=key)
+    elif action == "proxy" and key in ("manual", "system", "direct"):
+        save(proxy_mode=key)
+    elif action == "use":
+        if kind == "speech":
+            from speech_cloud import settings
+
+            atomic_write(
+                translate.CONFIG / "speech-output.json",
+                json.dumps(settings(translate.CONFIG) | dict(service=key)).encode(),
+            )
+        elif kind == "translation":
+            save(engine=key, gpui_engine="configured")
+            host.send(engine="configured")
+        elif kind == "ocr":
+            save(ocr_engine=key)
+    elif action in ("up", "enabled"):
+        pairs = records(translate.CONFIG, ident)
+        for _, code in choices(translate.CONFIG, ident):
+            if code not in dict(pairs):
+                pairs.append((code, False))
+        i = int(key)
+        code, on = pairs[i]
+        if action == "enabled":
+            pairs[i] = (code, not on)
+        elif i > 0:
+            pairs[i - 1], pairs[i] = pairs[i], pairs[i - 1]
+        save_order(translate.CONFIG, ident, pairs)
+    elif action == "retain":
+        opts = host.store.enabled()
+        opts[key] = not opts[key]
+        host.store.set_enabled(opts)
+    elif action == "backup":
+        msg = "备份已创建  " + str(host.backups.snapshot(SECTIONS))
+    elif action == "remove_plugin":
+        PluginCatalog().remove(ident)
+        page = "plugins"
+    elif action == "remove_service":
+        ServiceStore().delete(ident)
+        page = "translation"
+    elif action == "remove_term" or kind == "term" and action == "submit":
+        entries = load(translate.CONFIG)
+        if ident:
+            del entries[list(entries)[int(ident)]]
+        if action == "submit":
+            item = read_rows(
+                [[f[k] for k in ("word", "translation", "src", "dst", "flag")]]
+            )
+            if entries.keys() & item.keys():
+                raise ValueError("术语已存在")
+            entries.update(item)
+        write_terms(entries)
+        page = "glossary"
+    elif action in ("create_gist", "sync") or kind == "remote" and action == "submit":
+        import subprocess, sys
+
+        params = (
+            ["create", "gist"]
+            if action == "create_gist"
+            else ["sync", ident]
+            if action == "sync"
+            else ["connect", ident, f["remote"]]
+        )
+        result = subprocess.run(
+            [sys.executable, Path(__file__).with_name("vocabulary_sync.py"), *params],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if result.returncode:
+            raise ValueError(result.stderr.strip()[-240:])
+        msg = result.stdout.strip()
+    elif action == "submit":
+        if kind == "visionask":
+            import capture_api
+
+            path = host.image
+            if not path:
+                raise ValueError("请重新打开图片")
+            host.start(
+                lambda: dict(
+                    draft=f["question"],
+                    original=f["question"],
+                    result=capture_api.analyze(path, f["question"], ident),
+                    status="图片分析完成",
+                ),
+                "正在分析…",
+            )
+            return
+        if kind in ("edit", "create"):
+            store = ServiceStore()
+            if kind == "edit":
+                item = store.load(ident)
+            else:
+                purpose, k = ident.split(":", 1)
+                item = dict(id=uuid.uuid4().hex, kind=k, purpose=purpose, token="")
+            if (
+                kind == "edit"
+                and item["endpoint"] != f["endpoint"]
+                and item["token"]
+                and not f["token"]
+            ):
+                raise ValueError("更换服务地址时请重新填写 API Key")
+            options = json.loads(f["options"])
+            if not isinstance(options, dict):
+                raise ValueError("参数应为 JSON 对象")
+            item.update(
+                name=f["name"],
+                model=f["model"],
+                endpoint=f["endpoint"],
+                token=f["token"] or item["token"],
+                options=options,
+            )
+            store.put(item)
+            page = item.get("purpose", "translation")
+        elif kind == "pluginsettings":
+            shared, local = json.loads(f["shared"]), json.loads(f["local"])
+            if not isinstance(shared, dict) or not isinstance(local, dict):
+                raise ValueError("需要 JSON 对象")
+            PluginCatalog().save_settings(*json.loads(ident), shared, local)
+            page = "plugins"
+        elif kind == "voiceout":
+            from speech_service import SpeechStore
+
+            store = SpeechStore()
+            item = next(iter(store.list()), {})
+            store.save(item.get("id"), "本地朗读", f["voice"], int(f["speed"]), True)
+        elif kind in ("webdav", "anki", "eudic"):
+            file = translate.CONFIG / (kind + ".json")
+            previous = json.loads(file.read_text()) if file.exists() else {}
+            for secret in ("key", "password", "token"):
+                if secret in f and not f[secret]:
+                    if previous.get(secret) and any(
+                        f.get(k) != previous.get(k) for k in ("url", "endpoint")
+                    ):
+                        raise ValueError("更换服务地址时请重新填写密钥")
+                    f[secret] = previous.get(secret, "")
+            if kind == "webdav":
+                from webdav_backup import WebDAV
+
+                WebDAV(**f)
+            atomic_write(file, json.dumps(f).encode())
+        elif kind == "selectionfilter":
+            save(selection_apps=[i.strip() for i in f["apps"].split(",") if i.strip()])
+        elif kind == "network":
+            save(proxy_url=f["proxy_url"])
+        elif kind == "voice":
+            save(
+                microphone=f.get("microphone", ""),
+                voice_language=f.get("voice_language", "auto") or "auto",
+                seconds=max(1, min(60, int(f["seconds"]))),
+                whisper_path=f["whisper_path"],
+            )
+        elif kind == "ocrlang":
+            save(ocr_language=f["ocr_language"], paddle_language=f["paddle_language"])
+        elif kind == "key":
+            host.keys.bind(ident, f["shortcut"])
+            page = "keys"
+        elif kind == "retention":
+            host.store.set_enabled(host.store.enabled(), int(f["limit"]))
+    host.send(**sections(host, page), status=msg)

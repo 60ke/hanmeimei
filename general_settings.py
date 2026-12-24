@@ -8,11 +8,11 @@ from PyQt6.QtCore import QSignalBlocker,Qt
 
 from backup_tools import atomic_write
 
-ACTION_LABELS = [("打开设置","open-settings"),("输入翻译","input"),("选区截图","capture"),
+ACTION_LABELS = [("输入翻译","input"),("打开设置","open-settings"),("选区截图","capture"),
                  ("截图识别","ocr"),("截图翻译","shot")]
 
 def tray_click(window,cfg):
-    key=cfg.get("tray_action","open-settings")
+    key=cfg.get("tray_action","input")
     if key=="input":window.present()
     elif key in ("capture","ocr","shot"):
         import subprocess,sys
@@ -30,9 +30,13 @@ def apply_appearance(app,cfg):
     scale={"small":0.90,"large":1.18}.get(cfg.get("ui_font_size","standard"),1)
     if font.pointSizeF()>0:font.setPointSizeF(font.pointSizeF()*scale)
     app.setFont(font)
-    theme=cfg.get("ui_theme","system")
+    from theme_presets import select_theme
+    preset = select_theme(app, cfg)
+    theme=cfg.get("ui_theme", "dark" if preset["id"]=="focus" else "light")
     from appearance_controls import ACCENTS
     accent=ACCENTS.get(cfg.get("ui_accent","amber"),ACCENTS["amber"])[1]
+    if not cfg.get("ui_accent") or cfg.get("ui_accent") == "preset":
+        accent="#"+preset["accent"]
     app.setProperty("manggoAccent",accent)
     def repaint_translators():
         from translation_style import apply_colors
@@ -85,18 +89,32 @@ def populate(settings,layout,cfg,config_root=None):
     fonts=[("系统默认","")]+[(family,family) for family in QFontDatabase.families()]
     from appearance_controls import theme_selector,accent_selector
     from PyQt6.QtWidgets import QComboBox,QLabel
+    from theme_presets import PRESETS
+    presets=settings.combo(appearance,"界面主题","ui_preset",[(p["name"],k) for k,p in PRESETS.items()],cfg)
     theme=QComboBox();theme.setAccessibleName("主题")
     for name,code in [("跟随系统","system"),("浅色","light"),("深色","dark")]:theme.addItem(name,code)
-    theme.setCurrentIndex(max(0,theme.findData(cfg.get("ui_theme","system"))))
-    settings.bound_widgets.append((theme,("ui_theme",),"system"))
-    theme.currentIndexChanged.connect(lambda _:settings.setting("ui_theme",theme.currentData()))
+    theme.setCurrentIndex(max(0,theme.findData(cfg.get("ui_theme","light"))))
+    settings.bound_widgets.append((theme,("ui_theme",),"light"))
+    def set_mode():
+        settings.setting("ui_theme",theme.currentData())
+    theme.currentIndexChanged.connect(set_mode)
     def update_appearance():
         apply_appearance(QApplication.instance(),settings.preferences())
         style(settings)
         font_px.setText(f"{QFontInfo(QApplication.font()).pixelSize()} px")
         settings.update()
+    def choose_preset():
+        key=presets.currentData()
+        theme.setCurrentIndex(theme.findData("dark" if key=="focus" else "light"))
+        settings.setting("ui_accent","preset")
+        accents.setExclusive(False)
+        for b in accents.buttons():
+            b.setChecked(False)
+        accents.setExclusive(True)
+        update_appearance()
+    presets.currentIndexChanged.connect(choose_preset)
     theme_selector(appearance,theme)
-    accent_selector(appearance,settings,cfg,update_appearance)
+    accents=accent_selector(appearance,settings,cfg,update_appearance)
     family=settings.combo(appearance,"应用字体","ui_font",fonts,cfg)
     size=QComboBox();size.setAccessibleName("字体大小")
     for label,key in [("更小","small"),("标准","standard"),("更大","large")]:size.addItem(label,key)

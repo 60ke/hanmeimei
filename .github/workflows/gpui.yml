@@ -1,0 +1,72 @@
+name: GPUI desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'feature/gpui*']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: gpui-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: '1'
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_RELEASE_OPT_LEVEL: '2'
+  CARGO_PROFILE_RELEASE_STRIP: symbols
+jobs:
+  desktop:
+    name: ${{ matrix.os }}
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-x11-dev libxkbcommon-dev libfontconfig1-dev libwayland-dev libwayland-bin libxcb1-dev libssl-dev libasound2-dev libx11-dev python3-gi python3-pil python3-packaging
+          sh native/build.sh
+      - run: python -m pip install -r desktop/requirements.txt
+      - run: python tests/native_host.py
+      - run: python tests/native_scroll.py
+      - if: runner.os == 'Linux'
+        run: |
+          python tests/native_voice.py
+          tmp=$(mktemp -d)
+          XDG_CONFIG_HOME="$tmp" XDG_DATA_HOME="$tmp" dbus-run-session -- /usr/bin/python3 tests/native_tray.py
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+          cache-on-failure: true
+      - run: cargo build --release --manifest-path desktop/Cargo.toml --locked
+      - run: cargo test --release --manifest-path desktop/Cargo.toml --locked
+      - name: Build and validate archive
+        shell: bash
+        run: |
+          suffix=""
+          ext=tar.gz
+          if [ "$RUNNER_OS" = Windows ]; then ext=zip; suffix=.exe; fi
+          file="dist/hanmeimei-$RUNNER_OS-$RUNNER_ARCH.$ext"
+          python packaging/gpui.py "$file" "desktop/target/release/hanmeimei-desktop$suffix"
+          python -c 'import sys,shutil; shutil.unpack_archive(sys.argv[1],"smoke")' "$file"
+          cd smoke/hanmeimei-gpui
+          mkdir tests
+          cp ../../tests/native_host.py tests/
+          python tests/native_host.py
+          cd ../..
+          python -c 'from pathlib import Path; import hashlib,sys; p=Path(sys.argv[1]); Path(str(p)+".sha256").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n")' "$file"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hanmeimei-${{ runner.os }}-${{ runner.arch }}
+          path: dist/*
+          if-no-files-found: error

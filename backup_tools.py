@@ -18,6 +18,7 @@ MAX_BYTES = 512 * 1024**2
 # Only explicitly public base options can travel in ordinary snapshots.
 # Provider accounts and network endpoints are configured locally.
 PUBLIC = {
+    "ui_preset", "gpui_engine", "gpui_target", "gpui_pin", "gpui_background",
     "translation_hidden_services","wordbook_plugins","wordbook_disabled","notify_auto_copy","ui_language","ui_accent","enabled_languages","usage_region","screenshotToolbar","ui_font","ui_font_size","ui_theme","tray_action","open_settings_on_start","engine","target","auto_copy","save_captures","voice_output","voice_language",
     "render_markdown","close_on_blur","split_lower_camel","split_upper_camel","hide_languages","online_detection","ocr_merge_paragraphs","ocr_close_on_blur","ocr_auto_copy","ocr_panel","ocr_join_lines","voice_target","disable_fullscreen_shortcuts","translation_hidden_services",
     "asr_model","voice_trigger","input_position","selection_position","auto_window_size","copy_result_mode",
@@ -39,14 +40,14 @@ def public_options(value):
     for name,item in value.items():
         if name not in PUBLIC:continue
         if name=="screenshotToolbar":
-            from toolbar_preferences import normalize
+            from profile_options import normalize
             clean[name]=normalize(item)
         elif name in ("selection_apps","translation_hidden_services","wordbook_plugins","wordbook_disabled"):
             if not isinstance(item,list) or not all(isinstance(s,str) and len(s)<=1024 for s in item):
                 raise ValueError("无效配置 "+name)
             clean[name]=list(dict.fromkeys(item))
         elif name=="language_pairs":
-            from language_hotkeys import bindings
+            from profile_options import bindings
             valid=bindings({name:item}) if isinstance(item,list) and all(isinstance(pair,list) and all(isinstance(code,str) for code in pair) for pair in item) else {}
             if not isinstance(item,list) or len(valid)!=len(item):raise ValueError("无效配置 "+name)
             clean[name]=item

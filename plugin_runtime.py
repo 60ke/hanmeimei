@@ -27,6 +27,8 @@ def runtime_command():
     # Read shared libraries for the trusted system runtime only.
     libs=subprocess.check_output(['/usr/bin/ldd',node],text=True)
     paths=set(re.findall(r'(/\S+)\s+\(0x',libs))
+    # ldd may show an absolute ELF interpreter alias on the left (Homebrew).
+    paths.update(re.findall(r"(?m)^\s*(/\S+)\s+=>\s+/",libs))
     if not paths:
         raise RuntimeError('无法定位 Node.js 动态库')
     args=[bwrap,'--unshare-all','--unshare-user','--die-with-parent','--new-session','--disable-userns','--cap-drop','ALL',

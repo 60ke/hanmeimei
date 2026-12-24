@@ -1,5 +1,5 @@
 """Local speech models with pinned, checksum-verified downloads."""
-import fcntl
+from profile_lock import exclusive
 import hashlib
 import json
 import os
@@ -23,7 +23,7 @@ def initialize(model):
     folder = directory(model)
     folder.mkdir(parents=True, exist_ok=True)
     with (folder/('.'+model+'.lock')).open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        exclusive(lock)
         for item in MODELS_BY_ID[model]:
             path = folder/item['file']
             path.parent.mkdir(parents=True, exist_ok=True)

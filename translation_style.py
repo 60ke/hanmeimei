@@ -38,7 +38,10 @@ def apply_translation_style(window):
     editing.setSpacing(4)
     stack.addLayout(editing)
     layout.insertSpacing(1, 6)
-    layout.insertWidget(2, editor)
+    window.editor_row = QHBoxLayout()
+    window.editor_row.setSpacing(10)
+    window.editor_row.addWidget(editor, 1)
+    layout.insertLayout(2, window.editor_row)
     languages.setParent(None)
     language_bar = QFrame()
     language_bar.setObjectName("translationLanguages")
@@ -47,8 +50,8 @@ def apply_translation_style(window):
     languages.setSpacing(4)
     language_bar.setLayout(languages)
     layout.insertSpacing(3, 8)
-    layout.insertWidget(4, language_bar)
-    layout.insertSpacing(5, 8)
+    layout.insertWidget(2, language_bar)
+    layout.insertSpacing(3, 8)
     disclosure = window.disclosure
     disclosure.setObjectName("translationSummary")
     disclosure.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -88,4 +91,36 @@ def apply_colors(body):
     selector="QFrame#translationLanguages QComboBox"
     sheet+=dropdown_style(selector,c)
     sheet+=f"{selector}:focus {{border-color:{c['accent']};}}"
+    from PyQt6.QtWidgets import QApplication
+    from theme_presets import preset
+    p=preset(QApplication.instance().property("hanmeimeiPreset"))
+    sheet += f"""
+        QWidget#translationCard QTextEdit {{background:{c['active']}; color:{c['ink']}; border:0; padding:9px; border-radius:{p['radius']}px;}}
+        QFrame#translationEditor {{border-radius:{p['radius']}px;}}
+        QToolButton#translationSummary {{background:{c['active']};}}
+    """
     body.setStyleSheet(sheet)
+    update_columns(body.window())
+
+
+def update_columns(window):
+    from PyQt6.QtWidgets import QApplication
+    from theme_presets import preset
+    if not hasattr(window, "editor_row"):
+        return
+    theme = preset(QApplication.instance().property("hanmeimeiPreset"))
+    split = theme["layout"] == "split" and window.width() >= 760
+    row = window.editor_row
+    result = window.result
+    if split == (row.indexOf(result) >= 0):
+        return
+    layout = window.disclosure.parentWidget().layout()
+    if split:
+        layout.removeWidget(result)
+        row.addWidget(result, 1)
+        result.setMaximumHeight(138)
+    else:
+        row.removeWidget(result)
+        layout.insertWidget(layout.indexOf(window.disclosure) + 1, result)
+        result.setMaximumHeight(16777215)
+    result.setVisible(window.disclosure.isChecked())
