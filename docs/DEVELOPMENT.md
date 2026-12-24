@@ -2,7 +2,21 @@
 
 选择 60ke/hanmeimei 的 main 分支。从仓库根运行。新环境使用 Debian 或 Ubuntu x86_64，需要可安装软件包的权限。依赖已准备好的环境可跳过安装。
 
-## 初始化
+## 已配置的韩梅梅云机
+
+当前 Codex Cloud 配置会话使用用户级工具链，没有 sudo。新终端先检查环境快照中是否存在 /workspace/gpui/activate。若存在，按以下顺序执行，跳过系统安装。
+
+```bash
+cd /workspace/hanmeimei
+source /workspace/gpui/activate
+command -v cmake
+cargo --version
+bash scripts/codex-verify.sh --gui
+```
+
+务必先激活再启动 Cargo。已经启动的构建进程不会继承新加入 PATH 的 CMake，可能在 sentencepiece-sys 处失败。遇到这种情况，在激活后的终端重新运行即可。若没有激活文件，先检查是否选中了已保存的环境，以及该环境的安装脚本是否执行成功。
+
+## 有系统安装权限的新环境
 
 ```bash
 bash scripts/codex-setup.sh
