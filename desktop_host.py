@@ -639,16 +639,15 @@ class Host:
         elif mode in ("text", "number"):
             from PIL import ImageFont
 
-            fontfile = (
-                "C:/Windows/Fonts/msyh.ttc"
-                if sys.platform == "win32"
-                else "/System/Library/Fonts/PingFang.ttc"
-                if sys.platform == "darwin"
-                else self.run(["fc-match", "-f", "%{file}", "sans:lang=zh"])
-            )
+            from desktop_fonts import font_path
+
             size = min(120, max(18, abs(b - y)))
             size = max(8, min(240, int(style.get("fontSize", size))))
-            font = ImageFont.truetype(fontfile, size)
+            font = (
+                ImageFont.load_default(size=size)
+                if mode == "number"
+                else ImageFont.truetype(font_path(), size)
+            )
             if mode == "number":
                 pen.ellipse((x - size, y - size, x + size, y + size), fill=red)
                 pen.text(

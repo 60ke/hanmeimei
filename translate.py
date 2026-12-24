@@ -170,12 +170,8 @@ def overlay(path,dest,translator=None):
     for r in csv.DictReader(io.StringIO(recognize(path,True)),delimiter='\t'):
         if r['level']=='5' and (r.get('text') or '').strip():groups.setdefault((r['block_num'],r['par_num'],r['line_num']),[]).append(r)
     if not groups:raise ValueError('图片中没有识别到文字')
-    if sys.platform == 'darwin':
-        fontfile = '/System/Library/Fonts/PingFang.ttc'
-    elif sys.platform == 'win32':
-        fontfile = str(Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts/msyh.ttc')
-    else:
-        fontfile=run(['fc-match','-f','%{file}','sans:lang=zh'],capture_output=True,text=True).stdout
+    from desktop_fonts import font_path
+    fontfile = font_path()
     source_lines, translated_lines = [], []
     from overlay_layout import paragraphs,fit
     for block in paragraphs(groups.values(),prefs().get('ocr_merge_paragraphs',True)):
