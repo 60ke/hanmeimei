@@ -362,7 +362,39 @@ def sections(host, page):
                 )
                 add("↑ " + name, "upbar:" + code)
                 add("↓ " + name, "downbar:" + code)
+    elif kind == "placement":
+        for source, title in [
+            ("input_position", "输入"),
+            ("selection_position", "划词与截图"),
+        ]:
+            for mode, label in [
+                ("screen-center", "屏幕居中"),
+                ("cursor", "跟随鼠标"),
+                ("remember-last", "记住上次位置"),
+            ]:
+                add(
+                    title + " · " + label,
+                    "position:" + source + "/" + mode,
+                    cfg.get(
+                        source,
+                        "cursor" if source == "selection_position" else "screen-center",
+                    )
+                    == mode,
+                )
+        note = "窗口定位使用 KDE Wayland 的可用区域，其他桌面由系统安排。"
+    elif kind == "trayclick":
+        for key, label in [
+            ("input", "文本翻译"),
+            ("open-settings", "打开设置"),
+            ("capture", "选区截图"),
+            ("ocr", "截图识别"),
+            ("shot", "截图翻译"),
+        ]:
+            add(label, "trayclick:" + key, cfg.get("tray_action", "input") == key)
     elif kind == "appearance":
+        if __import__("sys").platform == "linux":
+            add("窗口位置", "open:placement")
+            add("托盘单击操作", "open:trayclick")
         for k, label in [
             ("open_settings_on_start", "启动时打开设置"),
             ("remember_source", "保留最近原文"),
@@ -547,6 +579,22 @@ def change(host, page, cmd, f):
                     row[i], row[dest] = row[dest], row[i]
         save(screenshotToolbar=bar)
         host.send(**presentation())
+    elif action == "position":
+        field, mode = key.split("/")
+        if field in ("input_position", "selection_position") and mode in (
+            "cursor",
+            "screen-center",
+            "remember-last",
+        ):
+            save(**{field: mode})
+    elif action == "trayclick" and key in (
+        "input",
+        "open-settings",
+        "capture",
+        "ocr",
+        "shot",
+    ):
+        save(tray_action=key)
     elif action == "appearance" and key in (
         "hide_source",
         "hide_languages",

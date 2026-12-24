@@ -131,6 +131,9 @@ impl Desktop {
         })
         .detach();
         cx.observe_window_activation(win, |this, w, _| {
+            if !w.is_window_active() && this.section.is_empty() {
+                send(json!({"action":"remember"}));
+            }
             if this.preferences.close_blur
                 && this.section.is_empty()
                 && !this.busy
@@ -197,6 +200,17 @@ impl Desktop {
         );
     }
     fn event(&mut self, v: Value, w: &mut Window, cx: &mut Context<Self>) {
+        if v["activate"] == true || v["input"].is_string() || v["actions"].is_array() {
+            let mode = if matches!(
+                v["kind"].as_str(),
+                Some("selection-translation" | "screenshot-translation")
+            ) {
+                "selection"
+            } else {
+                "input"
+            };
+            send(json!({"action":"place","value":mode}));
+        }
         if v["captions"].is_object() {
             if let Ok(p) = serde_json::from_value(v.clone()) {
                 self.preferences = p;

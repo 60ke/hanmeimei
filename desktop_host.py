@@ -42,6 +42,7 @@ class Host:
         self.undo = []
         self.redo = []
         self.restore_path = None
+        self.position_mode = "screen-center"
 
     def send(self, **ev):
         with self.lock:
@@ -198,6 +199,18 @@ class Host:
         text = r.get("text", "")
         if a == "quit":
             self.quit()
+        elif a in ("place", "remember"):
+            from desktop_position import request
+
+            if a == "place":
+                self.position_mode = (
+                    tr.prefs().get("selection_position", "cursor")
+                    if key == "selection"
+                    else tr.prefs().get("input_position", "screen-center")
+                )
+                request(self.view, self.position_mode)
+            elif self.position_mode == "remember-last":
+                request(self.view, self.position_mode, remember=True)
         elif a == "wordimage":
             data = self.store.image(int(key))
             if data:

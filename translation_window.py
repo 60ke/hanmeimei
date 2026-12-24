@@ -26,26 +26,8 @@ def geometry(window):
 def position(window,cfg,attempt=0):
     if not window.isVisible():return
     mode=policy(window,cfg)
-    saved=cfg.get('translation_last_xy',[])
-    if mode=='remember-last' and len(saved)==2:
-        point='({x:'+str(int(saved[0]))+',y:'+str(int(saved[1]))+'})'
-    else:point='workspace.cursorPos'
-    if mode=='cursor':
-        x,y='p.x+12','p.y+12'
-    elif mode=='remember-last' and len(saved)==2:
-        x,y='p.x','p.y'
-    else:x,y='area.x+(area.width-g.width)/2','area.y+(area.height-g.height)/2'
-    program=("""
-        const p=POINT;
-        const out=workspace.screens.find(s=>{const r=s.geometry;return p.x>=r.x && p.y>=r.y &&
-            p.x<r.x+r.width && p.y<r.y+r.height;})||workspace.activeScreen;
-        const area=workspace.clientArea(KWin.MaximizeArea,out,workspace.currentDesktop);
-        const g=w.frameGeometry;
-        const left=Math.round(Math.max(area.x,Math.min(X,area.x+area.width-g.width)));
-        const top=Math.round(Math.max(area.y,Math.min(Y,area.y+area.height-g.height)));
-        w.frameGeometry={x:left,y:top,width:g.width,height:g.height};
-        return 'placed';
-    """).replace('POINT',point).replace('Math.min(X,','Math.min('+x+',').replace('Math.min(Y,','Math.min('+y+',')
+    from desktop_position import placement
+    program=placement(mode,cfg)
     try:result=window_script(window,program)
     except (ValueError,OSError,GLib.Error):return
     if result=='absent' and attempt<3:

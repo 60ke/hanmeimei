@@ -171,6 +171,10 @@ class Platform:
             text=True,
         )
 
+        from desktop_position import request
+
+        request(child, "cursor", popup=True)
+
         def listen(child):
             try:
                 name = child.communicate(timeout=6)[0].strip()

@@ -106,6 +106,8 @@ impl Desktop {
         let t = &self.themes[self.active];
         let p = &self.panel;
         let title = match p.id.split(':').next().unwrap_or_default() {
+            "placement" => "窗口位置",
+            "trayclick" => "托盘单击操作",
             "locale" => "界面语言",
             "effects" => "截图与导出",
             "toolbar" => "截图工具栏",
