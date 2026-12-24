@@ -6,10 +6,8 @@ mkdir -p "$2"
 out=$(realpath "$2")
 version=$3
 runtime=$(realpath "$4")
-python=$(realpath "$5")
 [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ && $(uname -m) == x86_64 ]]
-test -x "$src/desktop/hanmeimei-desktop"
-test -x "$python/bin/python3"
+test -x "$src/hanmeimei-gpui"
 echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $runtime" | sha256sum -c -
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -18,7 +16,6 @@ id=hanmeimei-gpui
 prefix="$id-$version"
 mkdir -p "$root/usr/"{lib,bin,share/applications,share/icons/hicolor/512x512/apps}
 cp -a "$src" "$root/usr/lib/$id"
-find "$root/usr/lib/$id" -name __pycache__ -type d -prune -exec rm -rf {} +
 cat >"$root/usr/bin/$id" <<'LAUNCH'
 #!/bin/sh
 exec /usr/lib/hanmeimei-gpui/hanmeimei-gpui "$@"
@@ -46,7 +43,7 @@ Architecture: amd64
 Maintainer: 60ke <10956315+60ke@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: libc6 (>= 2.39), libgcc-s1, libstdc++6, libxcb1, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libvulkan1, libfontconfig1, python3 (>= 3.10), python3-gi, python3-pil, python3-packaging, python3-websockets, tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-chi-sim
+Depends: libc6 (>= 2.39), libgcc-s1, libstdc++6, libxcb1, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libvulkan1, libfontconfig1, ffmpeg, bubblewrap, fonts-noto-cjk, tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-chi-sim
 Recommends: wl-clipboard, xclip, gir1.2-atspi-2.0, kde-spectacle | gnome-screenshot
 Description: Hanmeimei desktop translator and screenshot tools
 CONTROL
@@ -64,7 +61,7 @@ URL: https://github.com/60ke/hanmeimei
 BuildArch: x86_64
 AutoReqProv: no
 Requires: glibc >= 2.39, libgcc, libstdc++, libxcb, wayland-libs, libxkbcommon, libxkbcommon-x11, vulkan-loader, fontconfig
-Requires: python3 >= 3.10, python3-gobject-base, python3-pillow, python3-packaging, python3-websockets, tesseract, tesseract-langpack-eng, tesseract-langpack-chi_sim
+Requires: ffmpeg, bubblewrap, tesseract, tesseract-langpack-eng, tesseract-langpack-chi_sim
 %description
 Translate text and screenshots with Hanmeimei's GPUI desktop application.
 %install
@@ -85,20 +82,12 @@ cp "$tmp/rpm/RPMS/x86_64/$rpmfile" "$out/"
 cp "$root/usr/share/applications/$id.desktop" "$root/"
 cp "$root/usr/share/icons/hicolor/512x512/apps/$id.png" "$root/"
 ln -s "$id.png" "$root/.DirIcon"
-cp -a "$python" "$root/usr/runtime"
 cat >"$root/AppRun" <<'LAUNCH'
 #!/bin/sh
 set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 app="$base/usr/lib/hanmeimei-gpui"
-export PYTHONDONTWRITEBYTECODE=1
-unset PYTHONHOME PYTHONPATH
-# Prefer the distro's GI for native tray and D-Bus integration.
-if [ "${HANMEIMEI_BUNDLED_PYTHON:-0}" != 1 ] && /usr/bin/python3 -c 'import sys, PIL.Image, packaging, websockets; from gi.repository import Gio, GLib; assert sys.version_info >= (3, 10)' 2>/dev/null; then
-    exec "$app/hanmeimei-gpui" "$@"
-fi
-export HANMEIMEI_BIN="$app/desktop/hanmeimei-desktop"
-exec "$base/usr/runtime/bin/python3" -s "$app/desktop_host.py" "$@"
+exec "$app/hanmeimei-gpui" "$@"
 LAUNCH
 chmod 755 "$root/AppRun"
 cat >"$root/usr/bin/$id" <<'LAUNCH'

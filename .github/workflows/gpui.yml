@@ -12,7 +12,6 @@ concurrency:
   group: gpui-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 env:
-  PYTHONUTF8: '1'
   CARGO_TERM_COLOR: never
   CARGO_PROFILE_RELEASE_OPT_LEVEL: '2'
   CARGO_PROFILE_RELEASE_STRIP: symbols
@@ -27,7 +26,7 @@ jobs:
           - { os: ubuntu-24.04, arch: X64 }
           - { os: windows-2022, arch: X64 }
           - { os: macos-15-intel, arch: X64 }
-          - { os: macos-15-intel, arch: ARM64 }
+          - { os: macos-15, arch: ARM64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,25 +36,11 @@ jobs:
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
           echo "HANMEIMEI_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Linux system dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-x11-dev libxkbcommon-dev libfontconfig1-dev libwayland-dev libwayland-bin libxcb1-dev libssl-dev libasound2-dev libx11-dev python3-gi python3-pil python3-packaging rpm cpio squashfs-tools desktop-file-utils
-          sh native/build.sh
-      - run: python -m pip install -r desktop/requirements.txt
-      - run: python tests/native_host.py
-      - run: python tests/native_online.py
-      - run: python tests/native_scroll.py
-      - run: python tests/native_migration.py
-      - if: runner.os == 'Linux'
-        run: |
-          python tests/native_voice.py
-          tmp=$(mktemp -d)
-          XDG_CONFIG_HOME="$tmp" XDG_DATA_HOME="$tmp" dbus-run-session -- /usr/bin/python3 tests/native_tray.py
+          sudo apt-get install -y libxkbcommon-x11-dev libxkbcommon-dev libfontconfig1-dev libwayland-dev libwayland-bin libxcb1-dev libssl-dev libasound2-dev libx11-dev cmake clang libclang-dev rpm cpio squashfs-tools desktop-file-utils
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop
@@ -64,18 +49,8 @@ jobs:
       - name: Build release binary
         shell: bash
         run: |
-          if [[ "${{ matrix.arch }}" == ARM64 ]]; then
-            rustup target add aarch64-apple-darwin
-            cargo build --target aarch64-apple-darwin --release --manifest-path desktop/Cargo.toml --locked
-          else
-            cargo build --release --manifest-path desktop/Cargo.toml --locked
-          fi
-      - if: matrix.arch != 'ARM64'
-        run: cargo test --release --manifest-path desktop/Cargo.toml --locked
-      - name: Install portable Python and desktop libraries
-        run: |
-          python -m pip install uv
-          python packaging/portable_runtime.py runtime ${{ matrix.arch == 'ARM64' && '--arm' || '' }}
+          cargo build --release --manifest-path desktop/Cargo.toml --locked
+      - run: cargo test --release --manifest-path desktop/Cargo.toml --locked
       - name: Build and validate archive
         shell: bash
         run: |
@@ -83,41 +58,18 @@ jobs:
           ext=tar.gz
           if [ "$RUNNER_OS" = Windows ]; then ext=zip; suffix=.exe; fi
           file="dist/hanmeimei-$RUNNER_OS-${{ matrix.arch }}.$ext"
-          target=desktop/target
-          if [[ "${{ matrix.arch }}" == ARM64 ]]; then target="$target/aarch64-apple-darwin"; fi
-          if [ "$RUNNER_OS" != Linux ]; then export HANMEIMEI_RUNTIME=runtime; fi
-          python packaging/gpui.py "$file" "$target/release/hanmeimei-desktop$suffix"
-          python -c 'import sys,shutil; shutil.unpack_archive(sys.argv[1],"smoke")' "$file"
-          cd smoke/hanmeimei-gpui
-          mkdir tests
-          cp ../../tests/native_host.py ../../tests/native_migration.py tests/
-          py=python
-          if [ "$RUNNER_OS" = Windows ]; then py=./runtime/python.exe; fi
-          if [ "$RUNNER_OS" = macOS ]; then py=./runtime/bin/python3; fi
-          if [[ "${{ matrix.arch }}" == ARM64 ]]; then
-            lipo desktop/hanmeimei-desktop -verify_arch arm64
-            lipo runtime/bin/python3 -verify_arch arm64
-            find runtime/lib/python3.12/site-packages -name '*.so' -print0 | while IFS= read -r -d '' lib; do lipo "$lib" -verify_arch arm64; done
-            python tests/native_host.py
-            python tests/native_migration.py
-          else
-            "$py" tests/native_host.py
-            "$py" tests/native_migration.py
-            "./desktop/hanmeimei-desktop$suffix" --self-test
-          fi
-          cd ../..
-          python -c 'from pathlib import Path; import hashlib,sys; p=Path(sys.argv[1]); Path(str(p)+".sha256").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n")' "$file"
+          bash packaging/native-archive.sh "$file" "desktop/target/release/hanmeimei-desktop$suffix"
       - name: Package and test Linux DEB, RPM and AppImage
         if: runner.os == 'Linux'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="$(python -c 'import tomllib; print(tomllib.load(open("desktop/Cargo.toml", "rb"))["package"]["version"])').$GITHUB_RUN_NUMBER"
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' desktop/Cargo.toml | head -1).$GITHUB_RUN_NUMBER"
           version="${HANMEIMEI_VERSION:-$version}"
           gh api -H 'Accept: application/octet-stream' repos/AppImage/type2-runtime/releases/assets/657374641 > "$RUNNER_TEMP/runtime-x86_64"
           tar -xzf dist/hanmeimei-Linux-X64.tar.gz -C "$RUNNER_TEMP"
-          bash packaging/gpui-linux.sh "$RUNNER_TEMP/hanmeimei-gpui" dist "$version" "$RUNNER_TEMP/runtime-x86_64" runtime
+          bash packaging/gpui-linux.sh "$RUNNER_TEMP/hanmeimei-gpui" dist "$version" "$RUNNER_TEMP/runtime-x86_64"
           (cd dist && sha256sum -c *.sha256)
           sudo apt-get install -y --no-install-recommends ./dist/*.deb
           desktop-file-validate /usr/share/applications/hanmeimei-gpui.desktop
@@ -125,8 +77,12 @@ jobs:
           mkdir rpm-check
           rpm2cpio dist/*.rpm | (cd rpm-check && cpio -idm --quiet)
           cmp /usr/bin/hanmeimei-gpui rpm-check/usr/bin/hanmeimei-gpui
+          for binary in hanmeimei-gpui hanmeimei-inference; do
+            cmp "/usr/lib/hanmeimei-gpui/$binary" "rpm-check/usr/lib/hanmeimei-gpui/$binary"
+            env PATH=/nonexistent "/usr/lib/hanmeimei-gpui/$binary" --self-test
+          done
           rpm-check/usr/lib/hanmeimei-gpui/hanmeimei-gpui --self-test
-          HANMEIMEI_BUNDLED_PYTHON=1 dist/*.AppImage --appimage-extract-and-run --self-test
+          dist/*.AppImage --appimage-extract-and-run --self-test
       - uses: actions/upload-artifact@v4
         with:
           name: hanmeimei-${{ runner.os }}-${{ matrix.arch }}

@@ -1,6 +1,7 @@
 """UI-neutral preference panels. Only allow documented keys and operations."""
 
 import json, uuid
+import desktop_login
 from pathlib import Path
 import translate
 from services_ui import ServiceStore, PROVIDERS
@@ -104,7 +105,12 @@ def presentation():
     return dict(
         captions=captions(cfg),
         accent=ACCENTS.get(cfg.get("ui_accent"), ("", 0))[1],
-        font=cfg.get("ui_font", ""),
+        source_font=cfg.get("source_font", cfg.get("ui_font","")),
+        result_font=cfg.get("result_font", cfg.get("ui_font","")),
+        source_size=cfg.get("source_size",16), result_size=cfg.get("result_size",18),
+        mode=cfg.get("desktop_mode","system"),
+        locale=dict((code,title) for title,code in __import__("desktop_locale").LOCALES).get(cfg.get("ui_language","system"),"跟随系统"),
+        login=desktop_login.entry().exists(), tray_close=cfg.get("tray_close",True),
         scale={"small": 0.90, "large": 1.18}.get(cfg.get("ui_font_size"), 1.0),
         auto_size=bool(cfg.get("auto_window_size")),
         ocr_close=bool(cfg.get("ocr_close_on_blur")),
@@ -186,7 +192,7 @@ def sections(host, page):
             add("本地音色和语速", "open:voiceout")
         if kind == "ocr":
             add("识别语言", "open:ocrlang")
-        note = "选择后立即保存。主窗切到「已配置服务」后使用这里的翻译服务。"
+        note = {"translation":"切换到「已配置服务」后使用下方服务。", "ocr":"选择截图和图片中的文字识别服务。", "speech":"选择朗读服务。"}[kind]
     elif kind == "order":
         pairs = records(translate.CONFIG, ident)
         lookup = {code: name for name, code in choices(translate.CONFIG, ident)}
@@ -429,8 +435,7 @@ def sections(host, page):
             add(label, "accent:" + key, cfg.get("ui_accent", "preset") == key)
         for key, label in [("small", "小号"), ("standard", "标准"), ("large", "大号")]:
             add(label, "fontscale:" + key, cfg.get("ui_font_size", "standard") == key)
-        edit("字体名称 · 留空使用默认字体", "ui_font", cfg.get("ui_font", ""))
-        submit = "应用字体"
+
     elif kind == "selectionbar":
         for key, label in [
             ("icon", "仅图标"),
@@ -520,6 +525,7 @@ def sections(host, page):
             add(label, "appearance:" + k, cfg.get(k, False))
         note = "窗口置顶与启动选项在下次启动时生效。"
     elif kind == "wordbooks":
+        add("安装 ECDICT 离线词典", "confirm:dictionary")
         add("AnkiConnect", "open:anki")
         add("欧路词典", "open:eudic")
         add("安装生词插件", "open:plugins")
@@ -1050,3 +1056,20 @@ def change(host, page, cmd, f):
     if kind in ("typography", "general"):
         host.send(**presentation())
     host.send(**sections(host, page), status=msg)
+
+
+def reading(command):
+    key, _, value = command.partition(":")
+    cfg = translate.prefs()
+    if key in ("source_size", "result_size"):
+        current = cfg.get(key, 16 if key == "source_size" else 18)
+        save(**{key: min(36, max(12, current + int(value)))})
+    elif key in ("source_font", "result_font") and len(value) <= 120:
+        save(**{key: value})
+    elif key == "mode" and value in ("system", "dark", "light"):
+        save(desktop_mode=value)
+    elif key == "login":
+        desktop_login.toggle()
+    elif key == "tray_close":
+        save(**{key: not cfg.get(key, key == "tray_close")})
+    return presentation()

@@ -1,4 +1,35 @@
 mod editor;
+mod popup;
+mod words;
+
+static UI_FONT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+fn ui_font() -> &'static str {
+    UI_FONT.get().map(String::as_str).unwrap_or(".SystemUIFont")
+}
+fn init_font(cx: &App) {
+    let names = cx.text_system().all_font_names();
+    let choices = if cfg!(target_os = "windows") {
+        ["Microsoft YaHei", "Microsoft YaHei UI", "SimHei"]
+    } else if cfg!(target_os = "macos") {
+        ["PingFang SC", "Hiragino Sans GB", "Heiti SC"]
+    } else {
+        [
+            "Noto Sans CJK SC",
+            "Source Han Sans CN",
+            "WenQuanYi Micro Hei",
+        ]
+    };
+    if let Some(name) = choices.iter().find(|f| names.iter().any(|n| n == **f)) {
+        let _ = UI_FONT.set(name.to_string());
+    }
+}
+fn glyph(name: &'static str, color: u32) -> Svg {
+    svg()
+        .path(name)
+        .size(px(19.))
+        .flex_none()
+        .text_color(rgb(color))
+}
 mod icons;
 mod panels;
 mod preferences;
@@ -44,12 +75,26 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use serde_json::{Value, json};
-use std::io::{self, BufRead, Write};
-
+mod backend;
 fn send(value: Value) {
-    let mut out = io::stdout().lock();
-    let _ = writeln!(out, "{value}");
-    let _ = out.flush();
+    backend::request(value);
+}
+const MENU_GAP: f32 = 12.;
+fn menu_height(scale: f32) -> f32 {
+    40. * scale.clamp(0.90, 1.25)
+}
+fn three_rows(scale: f32) -> Pixels {
+    px(3. * menu_height(scale) + 2. * MENU_GAP)
+}
+fn menu_row() -> Div {
+    row().gap(px(MENU_GAP)).flex_wrap()
+}
+fn word_width(width: f32, expanded: bool) -> f32 {
+    if expanded {
+        ((width - 36.) * 0.28).clamp(204., 310.)
+    } else {
+        0.
+    }
 }
 fn row() -> Div {
     div().flex().items_center().gap_2()
@@ -77,7 +122,14 @@ struct Presentation {
     auto_size: bool,
     ocr_close: bool,
     accent: u32,
-    font: String,
+    source_font: String,
+    result_font: String,
+    source_size: u32,
+    result_size: u32,
+    mode: String,
+    locale: String,
+    login: bool,
+    tray_close: bool,
     scale: f32,
     captions: std::collections::HashMap<String, String>,
     toolbar: std::collections::HashMap<String, Vec<String>>,
@@ -92,6 +144,9 @@ struct Desktop {
     editor: editor::Editor,
     image: std::path::PathBuf,
     panel: panels::Panel,
+    words: words::Words,
+    search: Entity<InputState>,
+    popup: Option<WindowHandle<Root>>,
     query: Entity<InputState>,
     ids: Vec<i64>,
     image_ids: Vec<i64>,
@@ -126,21 +181,38 @@ struct Desktop {
 }
 impl Desktop {
     fn new(win: &mut Window, cx: &mut Context<Self>) -> Self {
+        let search = cx.new(|c| InputState::new(win, c).placeholder("搜索设置"));
+        cx.observe(&search, |_, _, c| c.notify()).detach();
         let input = cx.new(|cx| {
             InputState::new(win, cx)
                 .multi_line(true)
                 .rows(5)
                 .placeholder("输入或粘贴文字，Ctrl + Enter 翻译")
         });
-        input.update(cx, |i, cx| i.focus(win, cx));
-        let (tx, rx) = async_channel::bounded::<Value>(64);
-        std::thread::spawn(move || {
-            for line in io::stdin().lock().lines().map_while(Result::ok) {
-                if let Ok(value) = serde_json::from_str(&line) {
-                    if tx.send_blocking(value).is_err() {
-                        break;
-                    }
+        cx.subscribe(
+            &input,
+            |s, input, event: &gpui_component::input::InputEvent, c| {
+                if matches!(event, gpui_component::input::InputEvent::Change) {
+                    s.words.rebuild(&input.read(c).value());
+                    s.words.click += 1;
+                    c.notify();
                 }
+            },
+        )
+        .detach();
+        input.update(cx, |i, cx| i.focus(win, cx));
+        let rx = backend::start();
+        let this = cx.weak_entity();
+        win.on_window_should_close(cx, move |w, c| {
+            if backend::resident()
+                && this
+                    .upgrade()
+                    .is_some_and(|s| s.read(c).preferences.tray_close)
+            {
+                w.minimize_window();
+                false
+            } else {
+                true
             }
         });
         cx.spawn_in(win, async move |this, cx| {
@@ -148,6 +220,17 @@ impl Desktop {
                 if this.update_in(cx, |s, w, c| s.event(event, w, c)).is_err() {
                     break;
                 }
+            }
+        })
+        .detach();
+        win.observe_window_appearance({
+            let weak = cx.weak_entity();
+            move |w, c| {
+                let _ = weak.update(c, |s, c| {
+                    let id = s.themes[s.active].id.clone();
+                    s.theme(&id, w, c);
+                    c.notify()
+                });
             }
         })
         .detach();
@@ -184,6 +267,9 @@ impl Desktop {
             image_ids: vec![],
             confirm_id: None,
             themes: themes(),
+            words: Default::default(),
+            search,
+            popup: None,
             active: 0,
             input,
             additional: vec![],
@@ -213,8 +299,29 @@ impl Desktop {
     }
     fn theme(&mut self, id: &str, w: &mut Window, cx: &mut Context<Self>) {
         self.active = index(&self.themes, id);
+        self.themes = themes();
+        let dark = self.dark(w);
+        let t = &mut self.themes[self.active];
+        if dark {
+            t.page = 0x171b23;
+            t.card = 0x232934;
+            t.ink = 0xf4f6fb;
+            t.line = 0x414857;
+            t.active = 0x243956;
+            t.accent = 0x79adff;
+        } else if id == "focus" {
+            t.page = 0xf7f7f8;
+            t.card = 0xffffff;
+            t.ink = 0x18191a;
+            t.line = 0xd8dee9;
+            t.active = 0xffefee;
+            t.accent = 0xbf4034;
+        }
+        if self.preferences.accent > 0 {
+            t.accent = self.preferences.accent;
+        }
         gpui_component::Theme::change(
-            if id == "focus" {
+            if self.dark(w) {
                 ThemeMode::Dark
             } else {
                 ThemeMode::Light
@@ -224,7 +331,20 @@ impl Desktop {
         );
     }
     fn event(&mut self, v: Value, w: &mut Window, cx: &mut Context<Self>) {
-        if v["activate"] == true || v["input"].is_string() || v["actions"].is_array() {
+        if v["entry"]["word"].as_str() == Some(&self.words.entry.word) {
+            if let Ok(entry) = serde_json::from_value(v["entry"].clone()) {
+                self.words.entry = entry;
+            }
+        }
+        let floating = v["floating"] == true;
+        if !floating && (v["activate"] == true || v["input"].is_string() || v["draft"].is_string())
+        {
+            if let Some(old) = self.popup.take() {
+                let _ = old.update(cx, |_, win, _| win.remove_window());
+            }
+        }
+        if !floating && (v["activate"] == true || v["input"].is_string() || v["actions"].is_array())
+        {
             let mode = if matches!(
                 v["kind"].as_str(),
                 Some("selection-translation" | "screenshot-translation")
@@ -239,14 +359,8 @@ impl Desktop {
             if let Ok(p) = serde_json::from_value(v.clone()) {
                 self.preferences = p;
                 w.set_rem_size(px(16. * self.preferences.scale.clamp(0.85, 1.25)));
-                self.themes = themes();
-                if self.preferences.accent > 0 {
-                    for theme in &mut self.themes {
-                        if theme.id != "focus" {
-                            theme.accent = self.preferences.accent;
-                        }
-                    }
-                }
+                let id = self.themes[self.active].id.clone();
+                self.theme(&id, w, cx);
             }
             let tip = self.tr(if self.preferences.enter_submit {
                 "按 Enter 翻译，Shift + Enter 换行"
@@ -261,7 +375,10 @@ impl Desktop {
         if v["activate"] == true || v["draft"].is_string() {
             self.compact = false;
         }
-        if v["error"].is_string() {
+        if self.popup.is_some_and(|handle| handle.read(cx).is_err()) {
+            self.popup = None;
+        }
+        if v["error"].is_string() && self.popup.is_none() {
             w.activate_window();
         }
         if let Some(action) = v["invoke"].as_str() {
@@ -279,6 +396,7 @@ impl Desktop {
             self.layer = layer.into();
         }
         if let Some(path) = v["image"].as_str() {
+            self.status.clear();
             self.layer.clear();
             self.image = path.into();
             self.editor.dimensions =
@@ -368,8 +486,12 @@ impl Desktop {
         if let Some(p) = v["progress"].as_u64() {
             self.status = format!("正在下载混元模型  {p}%")
         }
-        if let Some(s) = v["status"].as_str().or(v["error"].as_str()) {
-            self.status = s.into()
+        if let Some(s) = v["status"]
+            .as_str()
+            .or(v["error"].as_str())
+            .filter(|s| *s != "设置已自动保存" || self.section == "panel")
+        {
+            self.status = s.into();
         }
         if let (Some(delta), Some(completed), Some(total)) = (
             v["delta"].as_str(),
@@ -401,7 +523,16 @@ impl Desktop {
                 self.result_scroll.set_offset(Point::default());
             }
             self.result = result.into();
-            if self.preferences.auto_size && !w.is_maximized() && !w.is_fullscreen() {
+            if self.words.entry.word == self.original.trim().to_ascii_lowercase()
+                && self.words.entry.meaning.is_empty()
+            {
+                self.words.entry.meaning = result.into();
+            }
+            if self.popup.is_none()
+                && self.preferences.auto_size
+                && !w.is_maximized()
+                && !w.is_fullscreen()
+            {
                 let lines = self
                     .original
                     .lines()
@@ -421,7 +552,9 @@ impl Desktop {
         }
         if v["activate"] == true || v["input"].is_string() {
             self.section.clear();
-            w.activate_window()
+            if !floating {
+                w.activate_window()
+            }
         }
         if let Some(text) = v["input"].as_str() {
             if self.busy {
@@ -429,7 +562,11 @@ impl Desktop {
             } else {
                 self.input
                     .update(cx, |i, c| i.set_value(text.to_owned(), w, c));
-                self.translate(v["kind"].as_str().unwrap_or("input-translation"), cx)
+                self.translate(v["kind"].as_str().unwrap_or("input-translation"), cx);
+                if floating {
+                    let cursor = serde_json::from_value(v["cursor"].clone()).ok();
+                    self.show_capture(w, cx, cursor, false, None);
+                }
             }
         }
         cx.notify()
@@ -443,6 +580,9 @@ impl Desktop {
             self.status = "请先输入原文".into();
             return;
         }
+        self.words.page = 0;
+        self.words.click += 1;
+        self.words.list = true;
         self.original = text.clone();
         self.additional.clear();
         self.result.clear();
@@ -459,6 +599,22 @@ impl Desktop {
         let (action, value) = key.split_once(':').unwrap_or((key, ""));
         let text = self.input.read(cx).value().to_string();
         match action {
+            "nextwords" => self.words.page += 1,
+            "prevwords" => self.words.page = self.words.page.saturating_sub(1),
+            "wordtranslate" if !self.busy => send(
+                json!({"action":"wordtranslate","text":self.words.entry.word,"engine":self.engine}),
+            ),
+            "unfold" => {
+                self.words.expanded = true;
+                self.words.list = true;
+            }
+            "pref" => send(json!({"action":"reading","value":value})),
+            "paste-only" => {
+                if let Some(s) = cx.read_from_clipboard().and_then(|v| v.text()) {
+                    self.input.update(cx, |i, c| i.set_value(s, w, c));
+                }
+            }
+
             "text-mode" => {
                 self.compact = false;
                 self.menu.clear();
@@ -505,7 +661,10 @@ impl Desktop {
                 }
             }
             "mic" if self.recording || !self.busy => send(json!({"action":"dictate"})),
-            "section" if value == "settings" => self.panel_command("open:advanced", cx),
+            "section" if value == "settings" => {
+                self.search.update(cx, |i, c| i.set_value("", w, c));
+                self.panel_command("open:advanced", cx)
+            }
             "image" if !self.busy => self.pick("image", cx),
             "search" | "page" | "delete" => {
                 if action == "delete" {
@@ -567,6 +726,7 @@ impl Desktop {
             }
             "clear" if !self.busy => {
                 self.input.update(cx, |i, c| i.set_value("", w, c));
+                self.words = Default::default();
                 self.additional.clear();
                 self.result.clear();
                 self.progress = None;
@@ -605,6 +765,9 @@ impl Desktop {
                 send(json!({"action":action}))
             }
             "tool" if !self.busy => {
+                if value == "shot" {
+                    self.status = "请选择截图区域".into();
+                }
                 if matches!(
                     value,
                     "shot"
@@ -623,6 +786,9 @@ impl Desktop {
                 send(json!({"action":"tool","value":value}))
             }
             "section" => {
+                if value.is_empty() && self.section == "panel" {
+                    self.status.clear();
+                }
                 self.query.update(cx, |i, c| i.set_value("", w, c));
                 self.confirm_id = None;
                 self.panel = Default::default();
@@ -678,16 +844,46 @@ impl Desktop {
     ) -> Stateful<Div> {
         let t = &self.themes[self.active];
         let k = key.to_owned();
-        div()
+        let icon = match key {
+            "prepare"
+            | "panel:confirm:download_paddle"
+            | "panel:confirm:dictionary"
+            | "panel:open:voice"
+                if label != "语音输入" =>
+            {
+                Some("download")
+            }
+            v if v.starts_with("panel:folder:") => Some("folder"),
+            "engine:hy" if label == "使用本地模型" => {
+                Some(if highlight { "check" } else { "model" })
+            }
+            "panel:open:external" if label != "外部工具" => Some("info"),
+            "panel:open:backup" if label == "导入与备份" => Some("sync"),
+            "panel:check" => Some("network"),
+            "search" => Some("search"),
+            "section:" => Some("back"),
+            "unfold" => Some("book"),
+            "cancel" => Some("close"),
+            v if v.starts_with("delete:") => Some("clear"),
+            _ => None,
+        };
+        let color = if highlight { t.accent } else { t.ink };
+        row()
             .id(SharedString::from(k.clone()))
             .cursor_pointer()
+            .justify_center()
+            .gap(px(6.))
             .px_3()
-            .py_2()
-            .rounded(px(t.radius))
+            .py(px(6.))
+            .min_h(px(34.))
+            .border_1()
+            .border_color(rgb(if highlight { t.accent } else { t.line }))
+            .rounded(px(t.radius.min(8.)))
             .text_sm()
             .bg(rgb(if highlight { t.active } else { t.card }))
-            .text_color(rgb(if highlight { t.accent } else { t.ink }))
-            .hover(|s| s.bg(rgb(t.line)))
+            .text_color(rgb(color))
+            .hover(|s| s.bg(rgb(t.active)).border_color(rgb(t.accent)))
+            .when_some(icon, |d, i| d.child(glyph(i, color).size(px(16.))))
             .child(self.tr(label))
             .on_click(cx.listener(move |s, _, w, c| s.click(&k, w, c)))
     }
@@ -699,16 +895,126 @@ impl Desktop {
             .unwrap_or("自动")
     }
 }
-impl Render for Desktop {
-    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+impl Desktop {
+    fn dark(&self, w: &Window) -> bool {
+        match self.preferences.mode.as_str() {
+            "dark" => true,
+            "light" => false,
+            _ => {
+                self.themes[self.active].id == "focus"
+                    || matches!(
+                        w.appearance(),
+                        WindowAppearance::Dark | WindowAppearance::VibrantDark
+                    )
+            }
+        }
+    }
+    fn switch(
+        &self,
+        key: &'static str,
+        label: &str,
+        on: bool,
+        c: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let t = &self.themes[self.active];
-        let wide = split(t, w.viewport_size().width.into());
+        row()
+            .id(key)
+            .cursor_pointer()
+            .text_sm()
+            .child(self.tr(label))
+            .child(
+                row()
+                    .w(px(36.))
+                    .h(px(20.))
+                    .px(px(2.))
+                    .rounded_full()
+                    .bg(rgb(if on { t.accent } else { 0xaeb8c6 }))
+                    .when(on, |d| d.justify_end())
+                    .child(div().size_4().rounded_full().bg(rgb(0xffffff))),
+            )
+            .on_click(c.listener(move |s, _, w, c| s.click(key, w, c)))
+    }
+    fn title(&self, c: &mut Context<Self>) -> impl IntoElement {
+        let t = &self.themes[self.active];
+        let nav = |k: &'static str, img: &'static str, l: &str, c: &mut Context<Self>| {
+            row()
+                .id(k)
+                .text_sm()
+                .px_2()
+                .py_1()
+                .rounded_md()
+                .hover(|d| d.bg(rgb(t.line)))
+                .cursor_pointer()
+                .child(glyph(img, t.ink))
+                .when(!l.is_empty(), |d| d.child(self.tr(l)))
+                .on_click(c.listener(move |s, _, w, c| s.click(k, w, c)))
+        };
+        let settings = self.section == "panel";
+        gpui_component::TitleBar::new()
+            .bg(rgb(t.page))
+            .h(px(42.))
+            .child(
+                row()
+                    .flex_1()
+                    .pr_2()
+                    .justify_between()
+                    .when(settings, |d| {
+                        d.child(nav("section:", "back", "返回翻译", c))
+                    })
+                    .child(
+                        div()
+                            .text_size(px(18.))
+                            .font_weight(FontWeight::BOLD)
+                            .child(if settings {
+                                "韩梅梅 · 设置"
+                            } else {
+                                "韩梅梅"
+                            }),
+                    )
+                    .when(settings, |d| d.child(div().w_8()))
+                    .when(self.section.is_empty(), |d| {
+                        d.child(
+                            row()
+                                .gap_2()
+                                .child(nav("section:history", "history", "历史", c))
+                                .child(nav("section:book", "book", "生词本", c))
+                                .child(nav("section:settings", "gear", "", c))
+                                .child(div().h_5().w_px().bg(rgb(t.line))),
+                        )
+                    }),
+            )
+    }
+}
+impl Render for Desktop {
+    fn render(&mut self, w: &mut Window, c: &mut Context<Self>) -> impl IntoElement {
+        let t = &self.themes[self.active];
+        let bar = self.title(c).into_any_element();
+        col()
+            .size_full()
+            .gap_0()
+            .font_family(ui_font())
+            .font_weight(FontWeight::NORMAL)
+            .text_color(rgb(t.ink))
+            .text_size(px(14.))
+            .child(bar)
+            .child(div().flex_1().min_h_0().child(self.content(w, c)))
+    }
+}
+impl Desktop {
+    fn content(&mut self, w: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let t = &self.themes[self.active];
+        let width = f32::from(w.viewport_size().width);
+        let dock = self.words.expanded;
+        let sidebar = word_width(width, dock);
+        let available = width - 24. - sidebar - if dock { MENU_GAP } else { 0. };
+        let wide = split(t, available);
+        let compact_actions = wide || available < 445.;
         let b = |k: &str, l: &str, h: bool, c: &mut Context<Self>| self.button(k, l, h, c);
         if self.section == "image" {
             return self.editor_view(cx);
         }
         if self.section == "panel" {
-            return self.render_panel(cx);
+            return self.render_panel(width, cx);
         }
         if !self.section.is_empty() {
             let title = match self.section.as_str() {
@@ -724,7 +1030,7 @@ impl Render for Desktop {
                 .child(
                     row()
                         .justify_between()
-                        .child(b("section:", "‹ 返回翻译", false, cx))
+                        .child(b("section:", "返回翻译", false, cx))
                         .child(div().text_lg().font_weight(FontWeight::NORMAL).child(title))
                         .child(b("panel:open:backup", "导入与备份", false, cx)),
                 );
@@ -754,7 +1060,13 @@ impl Render for Desktop {
                                         .child(
                                             row()
                                                 .justify_between()
-                                                .child(div().text_sm().child(time.clone()))
+                                                .child(
+                                                    div()
+                                                        .flex_1()
+                                                        .min_w_0()
+                                                        .text_sm()
+                                                        .child(time.clone()),
+                                                )
                                                 .when_some(self.ids.get(i), |d, id| {
                                                     d.child(b(
                                                         &format!("delete:{id}"),
@@ -806,6 +1118,8 @@ impl Render for Desktop {
         match self.menu.as_str() {
             "tools" => {
                 for (key, label) in [
+                    ("join", "合并换行"),
+                    ("tool:paste", "粘贴翻译"),
                     ("tool:ocr", "截图识别"),
                     ("panel:file:editor", "打开图片编辑"),
                     ("tool:document", "文档文本翻译"),
@@ -873,19 +1187,23 @@ impl Render for Desktop {
                 .flex_none()
                 .justify_center()
                 .h_10()
-                .min_w(px(if wide { 88. } else { 116. }))
+                .min_w(px(if compact_actions { 76. } else { 116. }))
                 .px_4()
                 .rounded(px(t.radius))
                 .cursor_pointer()
                 .bg(rgb(t.accent))
-                .text_color(rgb(if t.id == "focus" { t.page } else { 0xffffff }))
+                .text_color(rgb(if t.accent == 0x79adff {
+                    t.page
+                } else {
+                    0xffffff
+                }))
                 .hover(|d| d.opacity(0.88))
                 .child(
                     div()
                         .font_weight(FontWeight::NORMAL)
                         .child(self.tr(if self.busy { "取消" } else { "翻译" })),
                 )
-                .when(!self.busy && !wide, |d| {
+                .when(!self.busy && !compact_actions, |d| {
                     d.child(div().text_xs().opacity(0.85).child(shortcut))
                 })
                 .on_click(cx.listener(move |s, _, w, c| s.click(key, w, c)))
@@ -905,11 +1223,7 @@ impl Render for Desktop {
             .size_full()
             .bg(rgb(t.page))
             .text_color(rgb(t.ink))
-            .when(!self.preferences.font.is_empty(), |d| {
-                d.font_family(self.preferences.font.clone())
-            })
-            .text_size(px(15. * self.preferences.scale.clamp(0.85, 1.25)))
-            .p_4()
+            .px_3().pt_2().pb_1().gap_2()
             .capture_action(cx.listener(|s, _: &TranslateNow, w, c| {
                 c.stop_propagation();
                 w.prevent_default();
@@ -927,31 +1241,11 @@ impl Render for Desktop {
                     w.prevent_default();
                     s.click("translate", w, c)
                 } else if e.keystroke.key == "escape" {
-                    s.menu.clear();
+                    s.menu.clear();s.words.expanded=false;s.words.click+=1;
                     c.notify()
                 }
             }))
-            .child(
-                row()
-                    .justify_between()
-                    .child(
-                        row()
-                            .child(b("section:history", "历史", false, cx))
-                            .child(b("section:book", "生词本", false, cx)),
-                    )
-                    .child(
-                        row()
-                            .flex_wrap()
-                            .when(
-                                self.compact
-                                    && (self.preferences.hide_source
-                                        || self.preferences.hide_languages),
-                                |d| d.child(b("expand", "显示原文", true, cx)),
-                            )
-                            .child(b("menu:tools", "工具 ⌄", false, cx))
-                            .child(b("section:settings", "设置", false, cx)),
-                    ),
-            )
+            .when(self.compact&&(self.preferences.hide_source||self.preferences.hide_languages),|d|d.child(b("expand","显示原文",true,cx)))
             .child(
                 row()
                     .when(self.compact && self.preferences.hide_languages, |d| {
@@ -969,7 +1263,7 @@ impl Render for Desktop {
                                 },
                                 false,
                                 cx,
-                            ))
+                            ).border_1().border_color(rgb(t.line)).min_w(px(126.)))
                             .child(b("swap", "⇄", false, cx))
                             .child(b(
                                 "menu:target",
@@ -980,7 +1274,7 @@ impl Render for Desktop {
                                 },
                                 false,
                                 cx,
-                            )),
+                            ).border_1().border_color(rgb(t.line)).min_w(px(126.))),
                     )
                     .child(b(
                         "menu:engine",
@@ -992,20 +1286,20 @@ impl Render for Desktop {
                                 .unwrap_or(&ENGINES[0])
                                 .1
                         ),
-                        true,
+                        false,
                         cx,
-                    )),
+                    ).border_1().border_color(rgb(t.line)).min_w(px(154.))),
             )
             .when(!options.is_empty(), |d| {
                 d.child(
-                    row()
+                    menu_row()
                         .id("options")
-                        .max_h(px(120.))
+                        .max_h(three_rows(self.preferences.scale))
                         .overflow_y_scroll()
-                        .flex_wrap()
-                        .children(options),
+                        .children(options.into_iter().map(|item|item.h(px(menu_height(self.preferences.scale))).flex_none())),
                 )
             })
+            .child(row().gap(px(MENU_GAP)).items_start().flex_1().min_h_0().child(div().flex_1().min_w_0().h_full().flex().flex_col()
             .child(
                 col()
                     .flex_1()
@@ -1020,7 +1314,13 @@ impl Render for Desktop {
                                 div()
                                     .flex_1()
                                     .min_h_0()
-                                    .child(Input::new(&self.input).appearance(false).h_full()),
+                                    .id("source-editor")
+                                    .on_mouse_down(MouseButton::Left,cx.listener(|s,_,_,_|s.words.click+=1))
+                                    .on_mouse_up(MouseButton::Left,cx.listener(|s,e:&MouseUpEvent,w,c|s.editor_selection(e.click_count,w,c)))
+                                    .on_key_up(cx.listener(|s,e:&KeyUpEvent,w,c|{
+                                        if e.keystroke.modifiers.shift && matches!(e.keystroke.key.as_str(),"left"|"right"|"up"|"down"|"home"|"end"){s.editor_selection(1,w,c)}
+                                    }))
+                                    .child(Input::new(&self.input).appearance(false).h_full().font_family(self.preferences.read_font(false)).text_size(px(self.preferences.read_size(false)))) ,
                             )
                             .child(
                                 row()
@@ -1028,12 +1328,7 @@ impl Render for Desktop {
                                     .flex_wrap()
                                     .child(
                                         row()
-                                            .gap_1()
-                                            .child(
-                                                b("tool:paste", "粘贴翻译", false, cx)
-                                                    .px_2()
-                                                    .text_color(rgb(t.accent)),
-                                            )
+                                            .gap(px(8.))
                                             .child(action(
                                                 "mic",
                                                 if self.recording {
@@ -1043,10 +1338,10 @@ impl Render for Desktop {
                                                 },
                                                 cx,
                                             ))
-                                            .child(action("join", "合并换行", cx))
-                                            .child(action("clear", "清空", cx))
+                                            .child(div().w_px().h_4().bg(rgb(t.line)))
+                                            .child(row().id("paste").gap_1().cursor_pointer().text_sm().child(icon("paste")).when(!compact_actions,|d|d.child(self.tr("粘贴"))).on_click(cx.listener(|s,_,w,c|s.click("paste-only",w,c))))
                                             .child(action("speak:in", "朗读", cx))
-                                            .child(action("copy:in", "复制", cx)),
+                                            .child(action("copy:in", "复制", cx)).child(action("clear","清空",cx)).child(action("menu:tools","更多操作",cx)),
                                     )
                                     .child(primary(cx)),
                             ),
@@ -1066,10 +1361,7 @@ impl Render for Desktop {
                                             .pr_3()
                                             .overflow_y_scroll()
                                             .track_scroll(&self.result_scroll)
-                                            .text_lg()
-                                            .when(t.id == "paper", |d| {
-                                                d.font_family("Noto Serif CJK SC")
-                                            })
+                                            .text_size(px(self.preferences.read_size(true))).font_family(self.preferences.read_font(true))
                                             .child(if self.result.is_empty() {
                                                 div()
                                                     .opacity(0.6)
@@ -1119,7 +1411,7 @@ impl Render for Desktop {
                                     .justify_between()
                                     .child(
                                         row()
-                                            .gap_1()
+                                            .gap(px(8.))
                                             .child(action("speak:out", "朗读", cx))
                                             .child(action("copy:out", "复制", cx)),
                                     )
@@ -1133,7 +1425,7 @@ impl Render for Desktop {
                                     })
                                     .child(
                                         row()
-                                            .gap_1()
+                                            .gap(px(8.))
                                             .child(action("sendword", "发送", cx))
                                             .child(action("save", "收藏", cx))
                                             .when(hidden_source && self.busy, |d| {
@@ -1143,12 +1435,13 @@ impl Render for Desktop {
                             ),
                     ),
             )
+            ).when(dock,|d|d.child(div().w(px(sidebar)).flex_none().h_full().child(self.word_panel(cx)))))
             .child(
                 row()
                     .justify_between()
                     .flex_wrap()
                     .child(
-                        row().flex_wrap().children(
+                        menu_row().children(
                             [
                                 ("text-mode", "text", "文本翻译"),
                                 ("tool:shot", "shot", "截图翻译"),
@@ -1164,29 +1457,20 @@ impl Render for Desktop {
                                     .rounded(px(t.radius))
                                     .cursor_pointer()
                                     .when(key == "text-mode", |d| {
-                                        d.bg(rgb(t.active)).text_color(rgb(t.accent))
+                                        d.rounded_none().border_b_2().border_color(rgb(t.accent)).text_color(rgb(t.accent))
                                     })
                                     .hover(|d| d.bg(rgb(t.line)))
-                                    .child(icon(glyph).text_color(rgb(if key == "text-mode" {
+                                    .when(key!="text-mode", |d| d.child(icon(glyph).text_color(rgb(if key == "text-mode" {
                                         t.accent
                                     } else {
                                         t.ink
-                                    })))
+                                    }))))
                                     .child(self.tr(label))
                                     .on_click(cx.listener(move |s, _, w, c| s.click(key, w, c)))
                             }),
                         ),
                     )
-                    .child(b(
-                        "selection",
-                        if self.selection {
-                            "划词助手 · 开"
-                        } else {
-                            "划词助手 · 关"
-                        },
-                        self.selection,
-                        cx,
-                    )),
+                    .when(!dock,|d|d.child(b("unfold","单词",false,cx))).child(self.switch("selection","划词助手",self.selection,cx)),
             )
             .when(
                 !matches!(
@@ -1206,6 +1490,19 @@ impl Render for Desktop {
     }
 }
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--plugin-worker") {
+        if backend::plugin::worker().is_err() {
+            std::process::exit(1)
+        }
+        return;
+    }
+    if std::env::args().any(|a| a == "--native-check") {
+        if let Err(e) = backend::diagnose() {
+            eprintln!("{e:#}");
+            std::process::exit(1)
+        }
+        return;
+    }
     if std::env::args().any(|v| v == "--self-test") {
         let list = themes();
         assert_eq!(list.len(), 5);
@@ -1218,6 +1515,7 @@ fn main() {
     }
     Application::new().with_assets(icons::Icons).run(|cx| {
         gpui_component::init(cx);
+        init_font(cx);
         if std::env::args().any(|arg| arg == "--selection") {
             selection::start(cx);
             return;
@@ -1243,10 +1541,8 @@ fn main() {
                     WindowKind::Normal
                 },
                 window_min_size: Some(size(px(610.), px(560.))),
-                titlebar: Some(TitlebarOptions {
-                    title: Some("韩梅梅".into()),
-                    ..Default::default()
-                }),
+                titlebar: Some(gpui_component::TitleBar::title_bar_options()),
+                window_decorations: Some(WindowDecorations::Client),
                 ..Default::default()
             },
             |w, c| {
@@ -1277,4 +1573,13 @@ fn reading_layout_limits() {
     assert_eq!(content_height(40, 900.), 820.);
     assert_eq!(content_height(40, 690.), 690.);
     assert_eq!(content_height(40, 500.), 560.);
+}
+
+#[core::prelude::v1::test]
+fn sidebar_reserves_editor_space() {
+    for width in [610., 798., 800., 1000., 1600.] {
+        assert_eq!(word_width(width, false), 0.);
+        let sidebar = word_width(width, true);
+        assert!(sidebar >= 204. && width - 24. - MENU_GAP - sidebar >= 370.);
+    }
 }

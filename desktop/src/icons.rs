@@ -6,6 +6,38 @@ pub struct Icons;
 impl AssetSource for Icons {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         let strokes = match path {
+            "icons/window-minimize.svg" => "M3 12h18",
+            "icons/window-maximize.svg" => "M4 4h16v16H4z",
+            "icons/window-restore.svg" => "M4 8h12v12H4z M8 8V4h12v12h-4",
+            "icons/window-close.svg" | "close" => "M5 5l14 14 M19 5L5 19",
+            "download" => "M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5",
+            "folder" => {
+                "M2 7V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z M2 10h20"
+            }
+            "check" => "M4 12l5 5L20 6",
+            "next" => "M9 5l7 7-7 7",
+            "search" => "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
+            "model" => {
+                "M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3"
+            }
+            "cursor" => "M6 3h4l2 2 2-2h4 M12 5v14 M6 21h4l2-2 2 2h4",
+            "keys" => "M2 5h20v14H2z M6 9h1m4 0h1m4 0h1 M7 15h10",
+            "network" => "M10 3h4v4h-4z M3 17h5v4H3z M16 17h5v4h-5z M12 7v5H5v5 M12 12h7v5",
+            "sync" => "M4 10a8 8 0 0 1 15-2l2 2V4 M21 10h-6 M20 14a8 8 0 0 1-15 2l-2-2v6 M3 14h6",
+            "info" => "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v1",
+            "paste" => "M8 5H5v16h14V5h-3 M8 3h8v4H8z",
+            "menu" => "M4 12h1m6 0h1m6 0h1",
+            "history" => "M3 12a9 9 0 1 0 3-7L3 8 M3 3v5h5 M12 7v5l4 2",
+            "back" => "M15 5L8 12l7 7",
+            "book" => "M2 5q5-3 10 0 5-3 10 0v15q-5-3-10 0-5-3-10 0z M12 5v15",
+            "gear" => {
+                "M9 3h6l1 3 3 1 2 4-2 2 1 4-4 2-1 3H9l-1-3-4-2 1-4-2-2 2-4 3-1z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+            }
+            "pin" => "M8 3h8l-1 7 4 4H5l4-4z M12 14v8",
+            "edit" => "M3 21l1-5L17 3l4 4-13 13z M14 6l4 4",
+            "collapse" => "M5 4v16 M17 6l-6 6 6 6",
+            "list" => "M8 6h13 M8 12h13 M8 18h13 M3 6h1 M3 12h1 M3 18h1",
+            "open" => "M12 4H4v16h16v-8 M14 3h7v7 M21 3l-10 10",
             "mic" => {
                 "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M9 22h6"
             }

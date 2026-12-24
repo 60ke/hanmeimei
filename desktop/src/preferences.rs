@@ -90,75 +90,159 @@ impl Desktop {
             .on_click(cx.listener(move |s, _, w, c| s.click(&key, w, c)))
     }
 
-    pub fn preferences_header(&self, cx: &mut Context<Self>) -> Div {
+    pub fn preferences_header(&self, c: &mut Context<Self>) -> Div {
         let t = &self.themes[self.active];
-        let b = |k: &str, l: &str, h: bool, c: &mut Context<Self>| self.button(k, l, h, c);
-        let label = |name: &str| {
-            div()
-                .text_sm()
-                .text_color(rgb(t.accent))
-                .child(self.tr(name))
+        let prefs = &self.preferences;
+        let label = |name: &str| div().w(px(105.)).text_sm().child(self.tr(name));
+        let rule = || div().h_px().flex_none().bg(rgb(t.line));
+        let button = |key: &str, name: &str, c: &mut Context<Self>| {
+            self.button(key, name, false, c)
+                .border_1()
+                .border_color(rgb(t.line))
+                .py_1()
         };
-        col()
+        let mut page = col()
             .flex_none()
             .gap_2()
-            .pb_2()
-            .child(label("界面主题"))
+            .child(self.tr("主题"))
             .child(
                 row()
                     .items_start()
-                    .children(self.themes.iter().map(|item| self.theme_preview(item, cx))),
+                    .children(themes().iter().map(|item| self.theme_preview(item, c))),
             )
-            .child(label("默认翻译服务"))
-            .child(
-                row().flex_wrap().gap_1().children(
-                    ENGINES
-                        .iter()
-                        .map(|(id, name)| b(&format!("engine:{id}"), name, self.engine == *id, cx)),
-                ),
-            )
-            .when(self.engine == "hy", |d| {
-                d.child(
-                    row()
-                        .flex_wrap()
-                        .child(if self.busy {
-                            b("cancel", "取消", true, cx)
+            .child(rule())
+            .child(row().child(label("外观模式")).children(
+                [("system", "跟随系统"), ("light", "浅色"), ("dark", "深色")].map(|(key, name)| {
+                    button(&format!("pref:mode:{key}"), name, c).when(prefs.mode == key, |d| {
+                        d.bg(rgb(t.accent)).text_color(rgb(if self.dark_palette() {
+                            0x141a23
                         } else {
-                            b("prepare", "下载 / 校验共享模型", true, cx)
-                        })
-                        .child(div().text_sm().child(self.model.clone())),
-                )
-            })
-            .when(self.engine == "microsoft" || self.engine == "google", |d| {
-                d.child(
-                    div().text_sm().opacity(0.8).child(
-                        self.tr("在线翻译会将原文发送至所选服务。网络连接可在代理设置中调整。"),
-                    ),
-                )
-            })
-            .child(
+                            0xffffff
+                        }))
+                    })
+                }),
+            ))
+            .child(row().child(label("界面语言")).child(
+                button("panel:open:locale", &format!("{}  ⌄", prefs.locale), c).min_w(px(176.)),
+            ))
+            .child(rule())
+            .child(self.tr("阅读字体"));
+        for (out, key, label_text, font) in [
+            (false, "source", "原文字体", &prefs.source_font),
+            (true, "result", "译文字体", &prefs.result_font),
+        ] {
+            let menu = format!("{key}_font");
+            page = page.child(
                 row()
-                    .flex_wrap()
-                    .child(b(
-                        "selection",
-                        if self.selection {
-                            "划词助手 · 开"
-                        } else {
-                            "划词助手 · 关"
-                        },
-                        self.selection,
-                        cx,
-                    ))
-                    .child(b(
-                        "shortcuts",
-                        if self.shortcuts {
-                            "全局快捷键 · 开"
-                        } else {
-                            "全局快捷键 · 关"
-                        },
-                        self.shortcuts,
-                        cx,
-                    )),
+                    .child(label(label_text))
+                    .child(
+                        button(
+                            &format!("menu:{menu}"),
+                            &format!(
+                                "{}  ⌄",
+                                if font.is_empty() {
+                                    "系统默认"
+                                } else {
+                                    font
+                                }
+                            ),
+                            c,
+                        )
+                        .flex_1()
+                        .min_w_0()
+                        .truncate(),
+                    )
+                    .child(button(&format!("pref:{key}_size:-1"), "−", c))
+                    .child(div().text_sm().child(prefs.read_size(out).to_string()))
+                    .child(button(&format!("pref:{key}_size:1"), "+", c)),
+            );
+            if self.menu == menu {
+                let mut names = c.text_system().all_font_names();
+                names.sort();
+                names.dedup();
+                names.insert(0, String::new());
+                page = page.child(
+                    col()
+                        .id("font-list")
+                        .gap_2()
+                        .h(px(144.))
+                        .flex_none()
+                        .overflow_y_scroll()
+                        .children(names.into_iter().filter(|n| !n.starts_with('.')).map(|n| {
+                            button(
+                                &format!("pref:{menu}:{n}"),
+                                if n.is_empty() { "系统默认" } else { &n },
+                                c,
+                            )
+                            .flex_none()
+                        })),
+                );
+            }
+        }
+        page.child(
+            col()
+                .p_2()
+                .gap_1()
+                .rounded_md()
+                .bg(rgb(t.page))
+                .child(
+                    div()
+                        .font_family(prefs.read_font(false))
+                        .text_size(px(prefs.read_size(false)))
+                        .child("The best way to predict the future is to create it."),
+                )
+                .child(
+                    div()
+                        .font_family(prefs.read_font(true))
+                        .text_size(px(prefs.read_size(true)))
+                        .child("预测未来最好的方式，就是创造未来。"),
+                ),
+        )
+        .child(rule())
+        .child(self.tr("启动与窗口"))
+        .child(
+            self.switch("pref:login", "开机自动启动", prefs.login, c)
+                .justify_between(),
+        )
+        .child(
+            self.switch(
+                "pref:tray_close",
+                "关闭窗口时最小化到托盘",
+                prefs.tray_close,
+                c,
             )
+            .justify_between(),
+        )
+    }
+    fn dark_palette(&self) -> bool {
+        self.themes[self.active].page < 0x808080
+    }
+}
+impl Presentation {
+    pub(super) fn read_font(&self, out: bool) -> String {
+        let f = if out {
+            &self.result_font
+        } else {
+            &self.source_font
+        };
+        if f.is_empty() {
+            ui_font().into()
+        } else {
+            f.clone()
+        }
+    }
+    pub(super) fn read_size(&self, out: bool) -> f32 {
+        match (
+            if out {
+                self.result_size
+            } else {
+                self.source_size
+            },
+            out,
+        ) {
+            (0, true) => 18.,
+            (0, false) => 16.,
+            (n, _) => n.clamp(12, 36) as f32,
+        }
     }
 }

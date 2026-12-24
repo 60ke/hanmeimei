@@ -1,10 +1,10 @@
-韩梅梅桌面版支持文本翻译、划词、截图识别和生词本。混元本地翻译支持逐段显示，可复用 Chrome 本地助手的模型。模型和助手需单独安装。
+韩梅梅桌面版支持文本翻译、划词、截图识别和生词本。混元本地翻译支持逐段显示，可复用 Chrome 本地助手的模型。模型可在设置中下载。
 
 新配置默认使用微软翻译，也可选择 Google、混元本地或自定义服务。微软和 Google 会接收待翻译文本，代理可在「设置 → 网络代理」中调整。主题预览已移入设置，语音输入位于原文框。
 
 | 平台 | 下载文件 | 启动方式 |
 | --- | --- | --- |
-| Windows x64 | `hanmeimei-windows-x64.zip` | 完整解压，运行 `hanmeimei.cmd` |
+| Windows x64 | `hanmeimei-windows-x64.zip` | 完整解压，运行 `hanmeimei.exe` |
 | macOS Apple 芯片 | `hanmeimei-macos-arm64.tar.gz` | 解压后运行 `hanmeimei.command` |
 | macOS Intel | `hanmeimei-macos-x64.tar.gz` | 解压后运行 `hanmeimei.command` |
 | Ubuntu / Debian | `hanmeimei-linux-amd64.deb` | `sudo apt install ./hanmeimei-linux-amd64.deb` |

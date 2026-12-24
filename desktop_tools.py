@@ -206,7 +206,8 @@ def perform(host, key, stop=None, *, inline=False):
             return dict(status="截图已复制")
         host.present()
         return host.preview(path) | dict(copyimage=True)
-    host.present()
+    if key != "shot":
+        host.present()
     if key in ("capture", "pin"):
         if key == "pin":
             host.store.add_image(path, "pin")
@@ -227,6 +228,8 @@ def perform(host, key, stop=None, *, inline=False):
                 code.text for code in zxingcpp.read_barcodes(Image.open(path))
             )
         return dict(draft=text, status="识别完成")
+    from desktop_position import pointer
+    cursor=pointer() if key=="shot" else None
     host.send(status="正在识别截图文字…")
     text = host.ocr(path)
     if key in ("ocr", "ocr-copy"):
@@ -241,7 +244,7 @@ def perform(host, key, stop=None, *, inline=False):
     if key == "shot-copy":
         ev = host.translate(text, dict(kind="screenshot-translation"))
         return ev | dict(draft=text, clipboard=ev["result"], status="译文已复制")
-    return dict(input=text, kind="screenshot-translation")
+    return dict(input=text, kind="screenshot-translation", floating=True,cursor=cursor)
 
 
 def screen_frame(host):

@@ -1,0 +1,6462 @@
+{
+ "initial": {
+  "captions": {},
+  "accent": 0,
+  "source_font": "",
+  "result_font": "",
+  "source_size": 16,
+  "result_size": 18,
+  "mode": "system",
+  "locale": "跟随系统",
+  "login": false,
+  "tray_close": true,
+  "scale": 1.0,
+  "auto_size": false,
+  "ocr_close": false,
+  "toolbar": {
+   "toolbar": [
+    "选区",
+    "矩形",
+    "椭圆",
+    "线条",
+    "箭头",
+    "画笔",
+    "高亮",
+    "文字",
+    "数字标注",
+    "马赛克",
+    "裁剪",
+    "撤销",
+    "重做",
+    "滚动截图",
+    "识别文字",
+    "识别二维码和条形码",
+    "翻译全文",
+    "原图翻译",
+    "AI 看图",
+    "贴图",
+    "保存图片",
+    "复制图片",
+    "原图",
+    "译图",
+    "显示文字层",
+    "更多",
+    "关闭"
+   ],
+   "more": []
+  },
+  "hide_source": false,
+  "hide_languages": false,
+  "close_blur": false,
+  "enter_submit": false,
+  "actions": [
+   [
+    "local",
+    "输入翻译"
+   ],
+   [
+    "field",
+    "输入框快捷转译"
+   ],
+   [
+    "local-selection",
+    "划词翻译"
+   ],
+   [
+    "translate-copy",
+    "划词翻译并复制"
+   ],
+   [
+    "replace",
+    "划词翻译并替换"
+   ],
+   [
+    "speak",
+    "划词朗读"
+   ],
+   [
+    "voice",
+    "语音输入"
+   ],
+   [
+    "capture",
+    "选区截图"
+   ],
+   [
+    "pin",
+    "贴图"
+   ],
+   [
+    "capture-copy",
+    "截图并复制"
+   ],
+   [
+    "ocr",
+    "截图识别"
+   ],
+   [
+    "shot",
+    "截图翻译"
+   ],
+   [
+    "overlay",
+    "原图翻译"
+   ],
+   [
+    "barcode",
+    "识别二维码和条形码"
+   ],
+   [
+    "ocr-copy",
+    "截图识别并复制"
+   ],
+   [
+    "shot-copy",
+    "截图翻译并复制"
+   ],
+   [
+    "document",
+    "文档文本翻译"
+   ],
+   [
+    "stitch",
+    "拼接滚动截图"
+   ],
+   [
+    "glossary",
+    "编辑术语库"
+   ],
+   [
+    "paste",
+    "粘贴"
+   ],
+   [
+    "history",
+    "历史记录"
+   ],
+   [
+    "preferences",
+    "扩展动作设置"
+   ]
+  ],
+  "languages": [
+   [
+    "自动",
+    "auto"
+   ],
+   [
+    "简体中文",
+    "zh-CN"
+   ],
+   [
+    "繁体中文",
+    "zh-TW"
+   ],
+   [
+    "英语",
+    "en"
+   ],
+   [
+    "日语",
+    "ja"
+   ],
+   [
+    "韩语",
+    "ko"
+   ],
+   [
+    "德语",
+    "de"
+   ],
+   [
+    "法语",
+    "fr"
+   ],
+   [
+    "西班牙语",
+    "es"
+   ],
+   [
+    "意大利语",
+    "it"
+   ],
+   [
+    "葡萄牙语（巴西）",
+    "pt"
+   ],
+   [
+    "葡萄牙语（葡萄牙）",
+    "pt-PT"
+   ],
+   [
+    "俄语",
+    "ru"
+   ],
+   [
+    "乌克兰语",
+    "uk"
+   ],
+   [
+    "越南语",
+    "vi"
+   ],
+   [
+    "南非荷兰语",
+    "af"
+   ],
+   [
+    "阿尔巴尼亚语",
+    "sq"
+   ],
+   [
+    "阿姆哈拉语",
+    "am"
+   ],
+   [
+    "阿拉伯语",
+    "ar"
+   ],
+   [
+    "阿拉贡语",
+    "an"
+   ],
+   [
+    "亚美尼亚语",
+    "hy"
+   ],
+   [
+    "阿萨姆语",
+    "as"
+   ],
+   [
+    "阿斯图里亚斯语",
+    "ast"
+   ],
+   [
+    "阿瓦尔语",
+    "av"
+   ],
+   [
+    "阿塞拜疆语",
+    "az"
+   ],
+   [
+    "孟加拉语",
+    "bn"
+   ],
+   [
+    "巴什基尔语",
+    "ba"
+   ],
+   [
+    "巴斯克语",
+    "eu"
+   ],
+   [
+    "巴伐利亚语",
+    "bar"
+   ],
+   [
+    "白俄罗斯语",
+    "be"
+   ],
+   [
+    "博杰普尔语",
+    "bho"
+   ],
+   [
+    "比科尔语",
+    "bcl"
+   ],
+   [
+    "比什努普里亚曼尼普尔语",
+    "bpy"
+   ],
+   [
+    "波斯尼亚语",
+    "bs"
+   ],
+   [
+    "布列塔尼语",
+    "br"
+   ],
+   [
+    "保加利亚语",
+    "bg"
+   ],
+   [
+    "布里亚特语",
+    "bxr"
+   ],
+   [
+    "缅甸语",
+    "my"
+   ],
+   [
+    "粤语",
+    "yue"
+   ],
+   [
+    "加泰罗尼亚语",
+    "ca"
+   ],
+   [
+    "宿务语",
+    "ceb"
+   ],
+   [
+    "中库尔德语",
+    "ckb"
+   ],
+   [
+    "查瓦卡诺语",
+    "cbk"
+   ],
+   [
+    "车臣语",
+    "ce"
+   ],
+   [
+    "楚瓦什语",
+    "cv"
+   ],
+   [
+    "康沃尔语",
+    "kw"
+   ],
+   [
+    "科西嘉语",
+    "co"
+   ],
+   [
+    "克罗地亚语",
+    "hr"
+   ],
+   [
+    "捷克语",
+    "cs"
+   ],
+   [
+    "丹麦语",
+    "da"
+   ],
+   [
+    "迪维西语",
+    "dv"
+   ],
+   [
+    "多特利语",
+    "dty"
+   ],
+   [
+    "荷兰语",
+    "nl"
+   ],
+   [
+    "埃及阿拉伯语",
+    "arz"
+   ],
+   [
+    "艾米利亚-罗马涅语",
+    "roa"
+   ],
+   [
+    "厄尔兹亚语",
+    "myv"
+   ],
+   [
+    "世界语",
+    "eo"
+   ],
+   [
+    "爱沙尼亚语",
+    "et"
+   ],
+   [
+    "斐济印地语",
+    "hif"
+   ],
+   [
+    "菲律宾语",
+    "tl"
+   ],
+   [
+    "芬兰语",
+    "fi"
+   ],
+   [
+    "加利西亚语",
+    "gl"
+   ],
+   [
+    "格鲁吉亚语",
+    "ka"
+   ],
+   [
+    "果阿孔卡尼语",
+    "gom"
+   ],
+   [
+    "希腊语",
+    "el"
+   ],
+   [
+    "瓜拉尼语",
+    "gn"
+   ],
+   [
+    "古吉拉特语",
+    "gu"
+   ],
+   [
+    "海地克里奥尔语",
+    "ht"
+   ],
+   [
+    "希伯来语",
+    "he"
+   ],
+   [
+    "印地语",
+    "hi"
+   ],
+   [
+    "匈牙利语",
+    "hu"
+   ],
+   [
+    "冰岛语",
+    "is"
+   ],
+   [
+    "伊多语",
+    "io"
+   ],
+   [
+    "伊洛卡诺语",
+    "ilo"
+   ],
+   [
+    "印度尼西亚语",
+    "id"
+   ],
+   [
+    "国际语",
+    "ia"
+   ],
+   [
+    "国际文字（E）",
+    "ie"
+   ],
+   [
+    "爱尔兰语",
+    "ga"
+   ],
+   [
+    "爪哇语",
+    "jv"
+   ],
+   [
+    "卡尔梅克语",
+    "xal"
+   ],
+   [
+    "卡纳达语",
+    "kn"
+   ],
+   [
+    "卡拉恰伊巴尔卡尔语",
+    "krc"
+   ],
+   [
+    "哈萨克语",
+    "kk"
+   ],
+   [
+    "高棉语",
+    "km"
+   ],
+   [
+    "科米语",
+    "kv"
+   ],
+   [
+    "库尔德语",
+    "ku"
+   ],
+   [
+    "柯尔克孜语",
+    "ky"
+   ],
+   [
+    "印度-雅利安语",
+    "pnb"
+   ],
+   [
+    "老挝语",
+    "lo"
+   ],
+   [
+    "拉丁语",
+    "la"
+   ],
+   [
+    "拉脱维亚语",
+    "lv"
+   ],
+   [
+    "列兹金语",
+    "lez"
+   ],
+   [
+    "林堡语",
+    "li"
+   ],
+   [
+    "立陶宛语",
+    "lt"
+   ],
+   [
+    "逻辑语",
+    "jbo"
+   ],
+   [
+    "伦巴第语",
+    "lmo"
+   ],
+   [
+    "低地德语",
+    "nds"
+   ],
+   [
+    "下索布语",
+    "dsb"
+   ],
+   [
+    "卢森堡语",
+    "lb"
+   ],
+   [
+    "马其顿语",
+    "mk"
+   ],
+   [
+    "迈蒂利语",
+    "mai"
+   ],
+   [
+    "马拉加斯语",
+    "mg"
+   ],
+   [
+    "马来语",
+    "ms"
+   ],
+   [
+    "马拉雅拉姆语",
+    "ml"
+   ],
+   [
+    "马耳他语",
+    "mt"
+   ],
+   [
+    "马恩语",
+    "gv"
+   ],
+   [
+    "马拉地语",
+    "mr"
+   ],
+   [
+    "马里语",
+    "mhr"
+   ],
+   [
+    "马赞德兰语",
+    "mzn"
+   ],
+   [
+    "米南佳保语",
+    "min"
+   ],
+   [
+    "明格列尔语",
+    "xmf"
+   ],
+   [
+    "米兰德斯语",
+    "mwl"
+   ],
+   [
+    "蒙古语",
+    "mn"
+   ],
+   [
+    "纳瓦特尔语",
+    "nah"
+   ],
+   [
+    "那不勒斯语",
+    "nap"
+   ],
+   [
+    "尼泊尔语",
+    "ne"
+   ],
+   [
+    "尼瓦尔语",
+    "new"
+   ],
+   [
+    "北弗里西亚语",
+    "frr"
+   ],
+   [
+    "北卢尔语",
+    "lrc"
+   ],
+   [
+    "书面挪威语",
+    "nb"
+   ],
+   [
+    "挪威尼诺斯克语",
+    "nn"
+   ],
+   [
+    "奥克语",
+    "oc"
+   ],
+   [
+    "奥里亚语",
+    "or"
+   ],
+   [
+    "奥塞梯语",
+    "os"
+   ],
+   [
+    "普法尔茨德语",
+    "pfl"
+   ],
+   [
+    "邦板牙语",
+    "pam"
+   ],
+   [
+    "普什图语",
+    "ps"
+   ],
+   [
+    "波斯语",
+    "fa"
+   ],
+   [
+    "皮埃蒙特语",
+    "pms"
+   ],
+   [
+    "波兰语",
+    "pl"
+   ],
+   [
+    "旁遮普语",
+    "pa"
+   ],
+   [
+    "克丘亚语",
+    "qu"
+   ],
+   [
+    "罗马尼亚语",
+    "ro"
+   ],
+   [
+    "罗曼什语",
+    "rm"
+   ],
+   [
+    "卢森尼亚语",
+    "rue"
+   ],
+   [
+    "萨哈语",
+    "sah"
+   ],
+   [
+    "梵语",
+    "sa"
+   ],
+   [
+    "萨丁语",
+    "sc"
+   ],
+   [
+    "苏格兰语",
+    "sco"
+   ],
+   [
+    "苏格兰盖尔语",
+    "gd"
+   ],
+   [
+    "塞尔维亚语",
+    "sr"
+   ],
+   [
+    "塞尔维亚-克罗地亚语",
+    "sh"
+   ],
+   [
+    "西西里语",
+    "scn"
+   ],
+   [
+    "信德语",
+    "sd"
+   ],
+   [
+    "僧伽罗语",
+    "si"
+   ],
+   [
+    "斯洛伐克语",
+    "sk"
+   ],
+   [
+    "斯洛文尼亚语",
+    "sl"
+   ],
+   [
+    "索马里语",
+    "so"
+   ],
+   [
+    "南阿塞拜疆语",
+    "azb"
+   ],
+   [
+    "巽他语",
+    "su"
+   ],
+   [
+    "斯瓦希里语",
+    "sw"
+   ],
+   [
+    "瑞典语",
+    "sv"
+   ],
+   [
+    "瑞士德语",
+    "gsw"
+   ],
+   [
+    "塔吉克语",
+    "tg"
+   ],
+   [
+    "泰米尔语",
+    "ta"
+   ],
+   [
+    "鞑靼语",
+    "tt"
+   ],
+   [
+    "泰卢固语",
+    "te"
+   ],
+   [
+    "泰语",
+    "th"
+   ],
+   [
+    "藏语",
+    "bo"
+   ],
+   [
+    "土耳其语",
+    "tr"
+   ],
+   [
+    "土库曼语",
+    "tk"
+   ],
+   [
+    "图瓦语",
+    "tyv"
+   ],
+   [
+    "上索布语",
+    "hsb"
+   ],
+   [
+    "乌尔都语",
+    "ur"
+   ],
+   [
+    "维吾尔语",
+    "ug"
+   ],
+   [
+    "乌兹别克语",
+    "uz"
+   ],
+   [
+    "威尼斯语",
+    "vec"
+   ],
+   [
+    "维普森语",
+    "vep"
+   ],
+   [
+    "沃拉普克语",
+    "vo"
+   ],
+   [
+    "瓦隆语",
+    "wa"
+   ],
+   [
+    "瓦瑞语",
+    "war"
+   ],
+   [
+    "威尔士语",
+    "cy"
+   ],
+   [
+    "西佛兰德语",
+    "vls"
+   ],
+   [
+    "西弗里西亚语",
+    "fy"
+   ],
+   [
+    "西马里语",
+    "mrj"
+   ],
+   [
+    "吴语",
+    "wuu"
+   ],
+   [
+    "意第绪语",
+    "yi"
+   ],
+   [
+    "约鲁巴语",
+    "yo"
+   ],
+   [
+    "扎扎语",
+    "diq"
+   ]
+  ]
+ },
+ "panels": {
+  "order:speech": {
+   "panel": "order:speech",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "1  系统 TTS",
+     "key": "enabled:0",
+     "active": false
+    }
+   ],
+   "note": "点击名称启用或停用，点击箭头前移。",
+   "submit": ""
+  },
+  "order:ocr": {
+   "panel": "order:ocr",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "1  PaddleOCR",
+     "key": "enabled:0",
+     "active": false
+    },
+    {
+     "title": "2  Tesseract",
+     "key": "enabled:1",
+     "active": false
+    },
+    {
+     "title": "↑ Tesseract",
+     "key": "up:1",
+     "active": false
+    }
+   ],
+   "note": "点击名称启用或停用，点击箭头前移。",
+   "submit": ""
+  },
+  "order:translation": {
+   "panel": "order:translation",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "1  本地中英模型",
+     "key": "enabled:0",
+     "active": false
+    },
+    {
+     "title": "2  MyMemory（在线）",
+     "key": "enabled:1",
+     "active": false
+    },
+    {
+     "title": "↑ MyMemory（在线）",
+     "key": "up:1",
+     "active": false
+    },
+    {
+     "title": "3  英文词典 ECDICT",
+     "key": "enabled:2",
+     "active": false
+    },
+    {
+     "title": "↑ 英文词典 ECDICT",
+     "key": "up:2",
+     "active": false
+    }
+   ],
+   "note": "点击名称启用或停用，点击箭头前移。",
+   "submit": ""
+  },
+  "new:speech": {
+   "panel": "new:speech",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "OpenAI TTS",
+     "key": "open:create:speech:openai-tts",
+     "active": false
+    },
+    {
+     "title": "OpenAI 兼容 TTS",
+     "key": "open:create:speech:compatible-tts",
+     "active": false
+    },
+    {
+     "title": "Anthropic 兼容 TTS",
+     "key": "open:create:speech:anthropic-tts",
+     "active": false
+    },
+    {
+     "title": "小米 MiMo TTS",
+     "key": "open:create:speech:mimo-tts",
+     "active": false
+    },
+    {
+     "title": "Qwen TTS",
+     "key": "open:create:speech:qwen-tts",
+     "active": false
+    },
+    {
+     "title": "腾讯云 TTS",
+     "key": "open:create:speech:tencent-tts",
+     "active": false
+    },
+    {
+     "title": "有道智云 TTS",
+     "key": "open:create:speech:youdao-tts",
+     "active": false
+    },
+    {
+     "title": "讯飞在线语音合成",
+     "key": "open:create:speech:iflytek-tts",
+     "active": false
+    },
+    {
+     "title": "百度智能云 TTS",
+     "key": "open:create:speech:baidu-tts",
+     "active": false
+    },
+    {
+     "title": "火山引擎 TTS",
+     "key": "open:create:speech:volcengine-tts",
+     "active": false
+    },
+    {
+     "title": "阿里云 Sambert",
+     "key": "open:create:speech:aliyun-sambert",
+     "active": false
+    },
+    {
+     "title": "豆包语音合成 2.0",
+     "key": "open:create:speech:doubao-tts",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "create:speech:doubao-tts": {
+   "panel": "create:speech:doubao-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "豆包语音合成 2.0",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://openspeech.bytedance.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:aliyun-sambert": {
+   "panel": "create:speech:aliyun-sambert",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "阿里云 Sambert",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://dashscope.aliyuncs.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:volcengine-tts": {
+   "panel": "create:speech:volcengine-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "火山引擎 TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://openspeech.bytedance.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:baidu-tts": {
+   "panel": "create:speech:baidu-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "百度智能云 TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://tsn.baidu.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:iflytek-tts": {
+   "panel": "create:speech:iflytek-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "讯飞在线语音合成",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://tts-api.xfyun.cn",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:youdao-tts": {
+   "panel": "create:speech:youdao-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "有道智云 TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://openapi.youdao.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:tencent-tts": {
+   "panel": "create:speech:tencent-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "腾讯云 TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://tts.tencentcloudapi.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:qwen-tts": {
+   "panel": "create:speech:qwen-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Qwen TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://dashscope.aliyuncs.com/api/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:mimo-tts": {
+   "panel": "create:speech:mimo-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "小米 MiMo TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.xiaomimimo.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:anthropic-tts": {
+   "panel": "create:speech:anthropic-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Anthropic 兼容 TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.anthropic.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:compatible-tts": {
+   "panel": "create:speech:compatible-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "OpenAI 兼容 TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.openai.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:speech:openai-tts": {
+   "panel": "create:speech:openai-tts",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "OpenAI TTS",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.openai.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "new:ocr": {
+   "panel": "new:ocr",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "Anthropic 兼容",
+     "key": "open:create:ocr:anthropic",
+     "active": false
+    },
+    {
+     "title": "Gemini 兼容",
+     "key": "open:create:ocr:gemini",
+     "active": false
+    },
+    {
+     "title": "OpenAI 兼容",
+     "key": "open:create:ocr:openai",
+     "active": false
+    },
+    {
+     "title": "AIHubMix",
+     "key": "open:create:ocr:aihubmix",
+     "active": false
+    },
+    {
+     "title": "SiliconFlow",
+     "key": "open:create:ocr:siliconflow",
+     "active": false
+    },
+    {
+     "title": "Qwen",
+     "key": "open:create:ocr:qwen",
+     "active": false
+    },
+    {
+     "title": "DeepSeek",
+     "key": "open:create:ocr:deepseek",
+     "active": false
+    },
+    {
+     "title": "智谱 AI",
+     "key": "open:create:ocr:zhipu",
+     "active": false
+    },
+    {
+     "title": "Kimi",
+     "key": "open:create:ocr:kimi",
+     "active": false
+    },
+    {
+     "title": "小米 MiMo",
+     "key": "open:create:ocr:mimo",
+     "active": false
+    },
+    {
+     "title": "腾讯 OCR",
+     "key": "open:create:ocr:tencent-ocr",
+     "active": false
+    },
+    {
+     "title": "百度 OCR",
+     "key": "open:create:ocr:baidu-ocr",
+     "active": false
+    },
+    {
+     "title": "火山 OCR",
+     "key": "open:create:ocr:volcengine-ocr",
+     "active": false
+    },
+    {
+     "title": "智谱 OCR",
+     "key": "open:create:ocr:zhipu-ocr",
+     "active": false
+    },
+    {
+     "title": "GLM-OCR",
+     "key": "open:create:ocr:glm-ocr",
+     "active": false
+    },
+    {
+     "title": "DeepSeek OCR",
+     "key": "open:create:ocr:deepseek-ocr",
+     "active": false
+    },
+    {
+     "title": "SimpleTex",
+     "key": "open:create:ocr:simpletex",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "create:ocr:simpletex": {
+   "panel": "create:ocr:simpletex",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "SimpleTex",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://server.simpletex.cn",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:deepseek-ocr": {
+   "panel": "create:ocr:deepseek-ocr",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "DeepSeek OCR",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.deepseek.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:glm-ocr": {
+   "panel": "create:ocr:glm-ocr",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "GLM-OCR",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://open.bigmodel.cn/api/paas/v4",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:zhipu-ocr": {
+   "panel": "create:ocr:zhipu-ocr",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "智谱 OCR",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://open.bigmodel.cn/api/paas/v4",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:volcengine-ocr": {
+   "panel": "create:ocr:volcengine-ocr",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "火山 OCR",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://visual.volcengineapi.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:baidu-ocr": {
+   "panel": "create:ocr:baidu-ocr",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "百度 OCR",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://aip.baidubce.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:tencent-ocr": {
+   "panel": "create:ocr:tencent-ocr",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "腾讯 OCR",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://ocr.tencentcloudapi.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:mimo": {
+   "panel": "create:ocr:mimo",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "小米 MiMo",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.xiaomimimo.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:kimi": {
+   "panel": "create:ocr:kimi",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Kimi",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.moonshot.cn/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:zhipu": {
+   "panel": "create:ocr:zhipu",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "智谱 AI",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://open.bigmodel.cn/api/paas/v4",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:deepseek": {
+   "panel": "create:ocr:deepseek",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "DeepSeek",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.deepseek.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:qwen": {
+   "panel": "create:ocr:qwen",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Qwen",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:siliconflow": {
+   "panel": "create:ocr:siliconflow",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "SiliconFlow",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.siliconflow.cn/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:aihubmix": {
+   "panel": "create:ocr:aihubmix",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "AIHubMix",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.inferera.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:openai": {
+   "panel": "create:ocr:openai",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "OpenAI 兼容",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.openai.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:gemini": {
+   "panel": "create:ocr:gemini",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Gemini 兼容",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://generativelanguage.googleapis.com/v1beta",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:ocr:anthropic": {
+   "panel": "create:ocr:anthropic",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Anthropic 兼容",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.anthropic.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "new:translation": {
+   "panel": "new:translation",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "Anthropic 兼容",
+     "key": "open:create:translation:anthropic",
+     "active": false
+    },
+    {
+     "title": "Gemini 兼容",
+     "key": "open:create:translation:gemini",
+     "active": false
+    },
+    {
+     "title": "Lingva",
+     "key": "open:create:translation:lingva",
+     "active": false
+    },
+    {
+     "title": "DeepLX",
+     "key": "open:create:translation:deeplx",
+     "active": false
+    },
+    {
+     "title": "OpenAI 兼容",
+     "key": "open:create:translation:openai",
+     "active": false
+    },
+    {
+     "title": "DeepL",
+     "key": "open:create:translation:deepl",
+     "active": false
+    },
+    {
+     "title": "AIHubMix",
+     "key": "open:create:translation:aihubmix",
+     "active": false
+    },
+    {
+     "title": "SiliconFlow",
+     "key": "open:create:translation:siliconflow",
+     "active": false
+    },
+    {
+     "title": "Qwen",
+     "key": "open:create:translation:qwen",
+     "active": false
+    },
+    {
+     "title": "Qwen MT",
+     "key": "open:create:translation:qwen-mt",
+     "active": false
+    },
+    {
+     "title": "DeepSeek",
+     "key": "open:create:translation:deepseek",
+     "active": false
+    },
+    {
+     "title": "智谱 AI",
+     "key": "open:create:translation:zhipu",
+     "active": false
+    },
+    {
+     "title": "Kimi",
+     "key": "open:create:translation:kimi",
+     "active": false
+    },
+    {
+     "title": "小米 MiMo",
+     "key": "open:create:translation:mimo",
+     "active": false
+    },
+    {
+     "title": "Google",
+     "key": "open:create:translation:google",
+     "active": false
+    },
+    {
+     "title": "Bing 翻译",
+     "key": "open:create:translation:bing",
+     "active": false
+    },
+    {
+     "title": "彩云小译",
+     "key": "open:create:translation:caiyun",
+     "active": false
+    },
+    {
+     "title": "百度翻译",
+     "key": "open:create:translation:baidu",
+     "active": false
+    },
+    {
+     "title": "有道翻译",
+     "key": "open:create:translation:youdao",
+     "active": false
+    },
+    {
+     "title": "小牛翻译",
+     "key": "open:create:translation:niutrans",
+     "active": false
+    },
+    {
+     "title": "腾讯交互翻译",
+     "key": "open:create:translation:transmart",
+     "active": false
+    },
+    {
+     "title": "阿里云机器翻译",
+     "key": "open:create:translation:alibaba",
+     "active": false
+    },
+    {
+     "title": "腾讯机器翻译",
+     "key": "open:create:translation:tencent",
+     "active": false
+    },
+    {
+     "title": "火山翻译",
+     "key": "open:create:translation:volcengine",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "create:translation:volcengine": {
+   "panel": "create:translation:volcengine",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "火山翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://translate.volcengineapi.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:tencent": {
+   "panel": "create:translation:tencent",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "腾讯机器翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://tmt.tencentcloudapi.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:alibaba": {
+   "panel": "create:translation:alibaba",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "阿里云机器翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://mt.aliyuncs.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:transmart": {
+   "panel": "create:translation:transmart",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "腾讯交互翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://transmart.qq.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:niutrans": {
+   "panel": "create:translation:niutrans",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "小牛翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.niutrans.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:youdao": {
+   "panel": "create:translation:youdao",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "有道翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://openapi.youdao.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:baidu": {
+   "panel": "create:translation:baidu",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "百度翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.fanyi.baidu.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:caiyun": {
+   "panel": "create:translation:caiyun",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "彩云小译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.interpreter.caiyunai.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:bing": {
+   "panel": "create:translation:bing",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Bing 翻译",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.cognitive.microsofttranslator.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:google": {
+   "panel": "create:translation:google",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Google",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://translation.googleapis.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:mimo": {
+   "panel": "create:translation:mimo",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "小米 MiMo",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.xiaomimimo.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:kimi": {
+   "panel": "create:translation:kimi",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Kimi",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.moonshot.cn/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:zhipu": {
+   "panel": "create:translation:zhipu",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "智谱 AI",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://open.bigmodel.cn/api/paas/v4",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:deepseek": {
+   "panel": "create:translation:deepseek",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "DeepSeek",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.deepseek.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:qwen-mt": {
+   "panel": "create:translation:qwen-mt",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Qwen MT",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:qwen": {
+   "panel": "create:translation:qwen",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Qwen",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:siliconflow": {
+   "panel": "create:translation:siliconflow",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "SiliconFlow",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.siliconflow.cn/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:aihubmix": {
+   "panel": "create:translation:aihubmix",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "AIHubMix",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.inferera.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:deepl": {
+   "panel": "create:translation:deepl",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "DeepL",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api-free.deepl.com",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:openai": {
+   "panel": "create:translation:openai",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "OpenAI 兼容",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.openai.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:deeplx": {
+   "panel": "create:translation:deeplx",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "DeepLX",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:lingva": {
+   "panel": "create:translation:lingva",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Lingva",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:gemini": {
+   "panel": "create:translation:gemini",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Gemini 兼容",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://generativelanguage.googleapis.com/v1beta",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "create:translation:anthropic": {
+   "panel": "create:translation:anthropic",
+   "fields": [
+    {
+     "title": "服务名称",
+     "key": "name",
+     "value": "Anthropic 兼容",
+     "secret": false
+    },
+    {
+     "title": "API 地址",
+     "key": "endpoint",
+     "value": "https://api.anthropic.com/v1",
+     "secret": false
+    },
+    {
+     "title": "模型 / 帐户标识",
+     "key": "model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "API Key · 留空保留已有密钥",
+     "key": "token",
+     "value": "",
+     "secret": true
+    },
+    {
+     "title": "高级参数 JSON",
+     "key": "options",
+     "value": "{}",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存服务"
+  },
+  "voiceout": {
+   "panel": "voiceout",
+   "fields": [
+    {
+     "title": "eSpeak 音色",
+     "key": "voice",
+     "value": "en-us",
+     "secret": false
+    },
+    {
+     "title": "语速",
+     "key": "speed",
+     "value": "175",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存系统音色"
+  },
+  "sendword": {
+   "panel": "sendword",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "配置生词服务",
+     "key": "open:wordbooks",
+     "active": false
+    }
+   ],
+   "note": "仅发送本次原文与译文。",
+   "submit": ""
+  },
+  "wordbooks": {
+   "panel": "wordbooks",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "安装 ECDICT 离线词典",
+     "key": "confirm:dictionary",
+     "active": false
+    },
+    {
+     "title": "AnkiConnect",
+     "key": "open:anki",
+     "active": false
+    },
+    {
+     "title": "欧路词典",
+     "key": "open:eudic",
+     "active": false
+    },
+    {
+     "title": "安装生词插件",
+     "key": "open:plugins",
+     "active": false
+    }
+   ],
+   "note": "在翻译结果下方点击「发送」选择目标，确认后仅导出当前词条。",
+   "submit": ""
+  },
+  "plugins": {
+   "panel": "plugins",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "安装 .mplugin",
+     "key": "file:install",
+     "active": false
+    }
+   ],
+   "note": "仅安装信任的插件。服务仍由原有隔离运行时执行。",
+   "submit": ""
+  },
+  "eudic": {
+   "panel": "eudic",
+   "fields": [
+    {
+     "title": "生词本 ID",
+     "key": "category",
+     "value": "0",
+     "secret": false
+    },
+    {
+     "title": "语言",
+     "key": "language",
+     "value": "en",
+     "secret": false
+    },
+    {
+     "title": "令牌",
+     "key": "token",
+     "value": "",
+     "secret": true
+    }
+   ],
+   "buttons": [],
+   "note": "密钥留空会保留原值。",
+   "submit": "保存配置"
+  },
+  "anki": {
+   "panel": "anki",
+   "fields": [
+    {
+     "title": "AnkiConnect 地址",
+     "key": "endpoint",
+     "value": "http://127.0.0.1:8765",
+     "secret": false
+    },
+    {
+     "title": "牌组",
+     "key": "deck",
+     "value": "Default",
+     "secret": false
+    },
+    {
+     "title": "笔记类型",
+     "key": "model",
+     "value": "Basic",
+     "secret": false
+    },
+    {
+     "title": "正面字段",
+     "key": "front",
+     "value": "Front",
+     "secret": false
+    },
+    {
+     "title": "背面字段",
+     "key": "back",
+     "value": "Back",
+     "secret": false
+    },
+    {
+     "title": "API Key",
+     "key": "key",
+     "value": "",
+     "secret": true
+    }
+   ],
+   "buttons": [],
+   "note": "密钥留空会保留原值。",
+   "submit": "保存配置"
+  },
+  "detector": {
+   "panel": "detector",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "使用在线语言检测",
+     "key": "flag:online_detection",
+     "active": false
+    }
+   ],
+   "note": "仅已配置服务模式可使用联网检测。混元本地模式保持离线。",
+   "submit": ""
+  },
+  "visible": {
+   "panel": "visible",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "本地中英模型",
+     "key": "visibility:local",
+     "active": true
+    },
+    {
+     "title": "MyMemory（在线）",
+     "key": "visibility:online",
+     "active": true
+    },
+    {
+     "title": "英文词典 ECDICT",
+     "key": "visibility:ecdict",
+     "active": true
+    }
+   ],
+   "note": "启用按顺序尝试后，显示所选的各项结果。",
+   "submit": ""
+  },
+  "selectionfilter": {
+   "panel": "selectionfilter",
+   "fields": [
+    {
+     "title": "应用 ID · 使用英文逗号分隔",
+     "key": "apps",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [
+    {
+     "title": "排除下列应用",
+     "key": "filter:deny",
+     "active": true
+    },
+    {
+     "title": "仅在下列应用启用",
+     "key": "filter:allow",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": "保存应用范围"
+  },
+  "advanced": {
+   "panel": "advanced",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "自定义翻译服务",
+     "key": "open:translation",
+     "active": false
+    },
+    {
+     "title": "网络代理",
+     "key": "open:network",
+     "active": false
+    },
+    {
+     "title": "语音输入",
+     "key": "open:voice",
+     "active": false
+    },
+    {
+     "title": "语音朗读",
+     "key": "open:speech",
+     "active": false
+    },
+    {
+     "title": "文本与行为",
+     "key": "open:general",
+     "active": false
+    },
+    {
+     "title": "全局快捷键",
+     "key": "open:keys",
+     "active": false
+    },
+    {
+     "title": "划词工具栏",
+     "key": "open:selectionbar",
+     "active": false
+    },
+    {
+     "title": "术语库",
+     "key": "open:glossary",
+     "active": false
+    },
+    {
+     "title": "窗口与启动",
+     "key": "open:appearance",
+     "active": false
+    },
+    {
+     "title": "字体与强调色",
+     "key": "open:typography",
+     "active": false
+    },
+    {
+     "title": "常用语言",
+     "key": "open:languages",
+     "active": false
+    },
+    {
+     "title": "界面语言",
+     "key": "open:locale",
+     "active": false
+    },
+    {
+     "title": "图片识别",
+     "key": "open:ocr",
+     "active": false
+    },
+    {
+     "title": "识别语言",
+     "key": "open:ocrlang",
+     "active": false
+    },
+    {
+     "title": "截图工具栏",
+     "key": "open:toolbar",
+     "active": false
+    },
+    {
+     "title": "截图与导出",
+     "key": "open:effects",
+     "active": false
+    },
+    {
+     "title": "生词服务",
+     "key": "open:wordbooks",
+     "active": false
+    },
+    {
+     "title": "生词同步",
+     "key": "open:sync",
+     "active": false
+    },
+    {
+     "title": "备份与恢复",
+     "key": "open:backup",
+     "active": false
+    },
+    {
+     "title": "WebDAV 备份",
+     "key": "open:webdav",
+     "active": false
+    },
+    {
+     "title": "历史记录",
+     "key": "open:retention",
+     "active": false
+    },
+    {
+     "title": "插件管理",
+     "key": "open:plugins",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "retention": {
+   "panel": "retention",
+   "fields": [
+    {
+     "title": "最大历史条数",
+     "key": "limit",
+     "value": "1000",
+     "secret": false
+    }
+   ],
+   "buttons": [
+    {
+     "title": "输入翻译",
+     "key": "retain:input-translation",
+     "active": true
+    },
+    {
+     "title": "划词翻译",
+     "key": "retain:selection-translation",
+     "active": true
+    },
+    {
+     "title": "截图翻译",
+     "key": "retain:screenshot-translation",
+     "active": true
+    },
+    {
+     "title": "原图翻译",
+     "key": "retain:image-translation",
+     "active": true
+    },
+    {
+     "title": "截图识别",
+     "key": "retain:screenshot-recognition",
+     "active": false
+    },
+    {
+     "title": "截图",
+     "key": "retain:screenshot",
+     "active": false
+    },
+    {
+     "title": "贴图",
+     "key": "retain:pin",
+     "active": false
+    },
+    {
+     "title": "语音输入",
+     "key": "retain:voice",
+     "active": true
+    }
+   ],
+   "note": "",
+   "submit": "确认调整并清理超出部分"
+  },
+  "webdav": {
+   "panel": "webdav",
+   "fields": [
+    {
+     "title": "目录地址",
+     "key": "url",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "用户名",
+     "key": "username",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "密码",
+     "key": "password",
+     "value": "",
+     "secret": true
+    }
+   ],
+   "buttons": [],
+   "note": "密钥留空会保留原值。",
+   "submit": "保存配置"
+  },
+  "backup": {
+   "panel": "backup",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "创建本地备份",
+     "key": "backup",
+     "active": false
+    },
+    {
+     "title": "从文件恢复",
+     "key": "file:restore",
+     "active": false
+    },
+    {
+     "title": "导出生词 CSV",
+     "key": "file:bookout",
+     "active": false
+    },
+    {
+     "title": "导入生词 CSV",
+     "key": "file:bookin",
+     "active": false
+    }
+   ],
+   "note": "备份包括配置、术语、插件、历史及生词，服务密钥不导出。恢复前会保留当前快照。",
+   "submit": ""
+  },
+  "sync": {
+   "panel": "sync",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "GitHub Gist",
+     "key": "open:remote:gist",
+     "active": false
+    },
+    {
+     "title": "Google Drive",
+     "key": "open:remote:drive",
+     "active": false
+    },
+    {
+     "title": "Microsoft OneDrive",
+     "key": "open:remote:onedrive",
+     "active": false
+    },
+    {
+     "title": "WebDAV",
+     "key": "open:remote:webdav",
+     "active": false
+    },
+    {
+     "title": "S3 兼容存储",
+     "key": "open:remote:s3",
+     "active": false
+    }
+   ],
+   "note": "同步由你手动发起，需要 gh 或已配置的 rclone。",
+   "submit": ""
+  },
+  "remote:s3": {
+   "panel": "remote:s3",
+   "fields": [
+    {
+     "title": "私密 Gist ID 或远程路径",
+     "key": "remote",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "验证并连接"
+  },
+  "remote:webdav": {
+   "panel": "remote:webdav",
+   "fields": [
+    {
+     "title": "私密 Gist ID 或远程路径",
+     "key": "remote",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "验证并连接"
+  },
+  "remote:onedrive": {
+   "panel": "remote:onedrive",
+   "fields": [
+    {
+     "title": "私密 Gist ID 或远程路径",
+     "key": "remote",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "验证并连接"
+  },
+  "remote:drive": {
+   "panel": "remote:drive",
+   "fields": [
+    {
+     "title": "私密 Gist ID 或远程路径",
+     "key": "remote",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "验证并连接"
+  },
+  "remote:gist": {
+   "panel": "remote:gist",
+   "fields": [
+    {
+     "title": "私密 Gist ID 或远程路径",
+     "key": "remote",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [
+    {
+     "title": "创建私密 Gist",
+     "key": "confirm:create_gist",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": "验证并连接"
+  },
+  "effects": {
+   "panel": "effects",
+   "fields": [
+    {
+     "title": "圆角半径",
+     "key": "cornerRadius",
+     "value": "12",
+     "secret": false
+    },
+    {
+     "title": "阴影大小",
+     "key": "shadowSize",
+     "value": "16",
+     "secret": false
+    },
+    {
+     "title": "标注颜色",
+     "key": "annotationColor",
+     "value": "#ed3d37",
+     "secret": false
+    },
+    {
+     "title": "填充颜色",
+     "key": "fillColor",
+     "value": "#ffdab9",
+     "secret": false
+    },
+    {
+     "title": "字号",
+     "key": "fontSize",
+     "value": "24",
+     "secret": false
+    },
+    {
+     "title": "线宽",
+     "key": "strokeWidth",
+     "value": "3",
+     "secret": false
+    },
+    {
+     "title": "马赛克大小",
+     "key": "mosaicBlockSize",
+     "value": "16",
+     "secret": false
+    },
+    {
+     "title": "快捷保存目录",
+     "key": "directory",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "图片格式 · png / jpg / webp",
+     "key": "format",
+     "value": "png",
+     "secret": false
+    }
+   ],
+   "buttons": [
+    {
+     "title": "圆角",
+     "key": "effect:roundedCorners",
+     "active": false
+    },
+    {
+     "title": "阴影",
+     "key": "effect:shadow",
+     "active": false
+    },
+    {
+     "title": "快捷保存",
+     "key": "effect:quickSave",
+     "active": false
+    },
+    {
+     "title": "导出后返回翻译",
+     "key": "effect:closeAfter",
+     "active": false
+    },
+    {
+     "title": "填充形状",
+     "key": "effect:fillEnabled",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": "保存导出选项"
+  },
+  "toolbar": {
+   "panel": "toolbar",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "恢复默认",
+     "key": "resetbar",
+     "active": false
+    },
+    {
+     "title": "主栏 · 选区",
+     "key": "movebar:toolbar/0",
+     "active": true
+    },
+    {
+     "title": "↑ 选区",
+     "key": "upbar:toolbar/0",
+     "active": false
+    },
+    {
+     "title": "↓ 选区",
+     "key": "downbar:toolbar/0",
+     "active": false
+    },
+    {
+     "title": "主栏 · 矩形",
+     "key": "movebar:toolbar/1",
+     "active": true
+    },
+    {
+     "title": "↑ 矩形",
+     "key": "upbar:toolbar/1",
+     "active": false
+    },
+    {
+     "title": "↓ 矩形",
+     "key": "downbar:toolbar/1",
+     "active": false
+    },
+    {
+     "title": "主栏 · 椭圆",
+     "key": "movebar:toolbar/2",
+     "active": true
+    },
+    {
+     "title": "↑ 椭圆",
+     "key": "upbar:toolbar/2",
+     "active": false
+    },
+    {
+     "title": "↓ 椭圆",
+     "key": "downbar:toolbar/2",
+     "active": false
+    },
+    {
+     "title": "主栏 · 线条",
+     "key": "movebar:toolbar/3",
+     "active": true
+    },
+    {
+     "title": "↑ 线条",
+     "key": "upbar:toolbar/3",
+     "active": false
+    },
+    {
+     "title": "↓ 线条",
+     "key": "downbar:toolbar/3",
+     "active": false
+    },
+    {
+     "title": "主栏 · 箭头",
+     "key": "movebar:toolbar/4",
+     "active": true
+    },
+    {
+     "title": "↑ 箭头",
+     "key": "upbar:toolbar/4",
+     "active": false
+    },
+    {
+     "title": "↓ 箭头",
+     "key": "downbar:toolbar/4",
+     "active": false
+    },
+    {
+     "title": "主栏 · 画笔",
+     "key": "movebar:toolbar/5",
+     "active": true
+    },
+    {
+     "title": "↑ 画笔",
+     "key": "upbar:toolbar/5",
+     "active": false
+    },
+    {
+     "title": "↓ 画笔",
+     "key": "downbar:toolbar/5",
+     "active": false
+    },
+    {
+     "title": "主栏 · 高亮",
+     "key": "movebar:toolbar/6",
+     "active": true
+    },
+    {
+     "title": "↑ 高亮",
+     "key": "upbar:toolbar/6",
+     "active": false
+    },
+    {
+     "title": "↓ 高亮",
+     "key": "downbar:toolbar/6",
+     "active": false
+    },
+    {
+     "title": "主栏 · 文字",
+     "key": "movebar:toolbar/7",
+     "active": true
+    },
+    {
+     "title": "↑ 文字",
+     "key": "upbar:toolbar/7",
+     "active": false
+    },
+    {
+     "title": "↓ 文字",
+     "key": "downbar:toolbar/7",
+     "active": false
+    },
+    {
+     "title": "主栏 · 数字标注",
+     "key": "movebar:toolbar/8",
+     "active": true
+    },
+    {
+     "title": "↑ 数字标注",
+     "key": "upbar:toolbar/8",
+     "active": false
+    },
+    {
+     "title": "↓ 数字标注",
+     "key": "downbar:toolbar/8",
+     "active": false
+    },
+    {
+     "title": "主栏 · 马赛克",
+     "key": "movebar:toolbar/9",
+     "active": true
+    },
+    {
+     "title": "↑ 马赛克",
+     "key": "upbar:toolbar/9",
+     "active": false
+    },
+    {
+     "title": "↓ 马赛克",
+     "key": "downbar:toolbar/9",
+     "active": false
+    },
+    {
+     "title": "主栏 · 裁剪",
+     "key": "movebar:toolbar/10",
+     "active": true
+    },
+    {
+     "title": "↑ 裁剪",
+     "key": "upbar:toolbar/10",
+     "active": false
+    },
+    {
+     "title": "↓ 裁剪",
+     "key": "downbar:toolbar/10",
+     "active": false
+    },
+    {
+     "title": "主栏 · 撤销",
+     "key": "movebar:toolbar/11",
+     "active": true
+    },
+    {
+     "title": "↑ 撤销",
+     "key": "upbar:toolbar/11",
+     "active": false
+    },
+    {
+     "title": "↓ 撤销",
+     "key": "downbar:toolbar/11",
+     "active": false
+    },
+    {
+     "title": "主栏 · 重做",
+     "key": "movebar:toolbar/12",
+     "active": true
+    },
+    {
+     "title": "↑ 重做",
+     "key": "upbar:toolbar/12",
+     "active": false
+    },
+    {
+     "title": "↓ 重做",
+     "key": "downbar:toolbar/12",
+     "active": false
+    },
+    {
+     "title": "主栏 · 滚动截图",
+     "key": "movebar:toolbar/13",
+     "active": true
+    },
+    {
+     "title": "↑ 滚动截图",
+     "key": "upbar:toolbar/13",
+     "active": false
+    },
+    {
+     "title": "↓ 滚动截图",
+     "key": "downbar:toolbar/13",
+     "active": false
+    },
+    {
+     "title": "主栏 · 识别文字",
+     "key": "movebar:toolbar/14",
+     "active": true
+    },
+    {
+     "title": "↑ 识别文字",
+     "key": "upbar:toolbar/14",
+     "active": false
+    },
+    {
+     "title": "↓ 识别文字",
+     "key": "downbar:toolbar/14",
+     "active": false
+    },
+    {
+     "title": "主栏 · 识别二维码和条形码",
+     "key": "movebar:toolbar/15",
+     "active": true
+    },
+    {
+     "title": "↑ 识别二维码和条形码",
+     "key": "upbar:toolbar/15",
+     "active": false
+    },
+    {
+     "title": "↓ 识别二维码和条形码",
+     "key": "downbar:toolbar/15",
+     "active": false
+    },
+    {
+     "title": "主栏 · 翻译全文",
+     "key": "movebar:toolbar/16",
+     "active": true
+    },
+    {
+     "title": "↑ 翻译全文",
+     "key": "upbar:toolbar/16",
+     "active": false
+    },
+    {
+     "title": "↓ 翻译全文",
+     "key": "downbar:toolbar/16",
+     "active": false
+    },
+    {
+     "title": "主栏 · 原图翻译",
+     "key": "movebar:toolbar/17",
+     "active": true
+    },
+    {
+     "title": "↑ 原图翻译",
+     "key": "upbar:toolbar/17",
+     "active": false
+    },
+    {
+     "title": "↓ 原图翻译",
+     "key": "downbar:toolbar/17",
+     "active": false
+    },
+    {
+     "title": "主栏 · AI 看图",
+     "key": "movebar:toolbar/18",
+     "active": true
+    },
+    {
+     "title": "↑ AI 看图",
+     "key": "upbar:toolbar/18",
+     "active": false
+    },
+    {
+     "title": "↓ AI 看图",
+     "key": "downbar:toolbar/18",
+     "active": false
+    },
+    {
+     "title": "主栏 · 贴图",
+     "key": "movebar:toolbar/19",
+     "active": true
+    },
+    {
+     "title": "↑ 贴图",
+     "key": "upbar:toolbar/19",
+     "active": false
+    },
+    {
+     "title": "↓ 贴图",
+     "key": "downbar:toolbar/19",
+     "active": false
+    },
+    {
+     "title": "主栏 · 保存图片",
+     "key": "movebar:toolbar/20",
+     "active": true
+    },
+    {
+     "title": "↑ 保存图片",
+     "key": "upbar:toolbar/20",
+     "active": false
+    },
+    {
+     "title": "↓ 保存图片",
+     "key": "downbar:toolbar/20",
+     "active": false
+    },
+    {
+     "title": "主栏 · 复制图片",
+     "key": "movebar:toolbar/21",
+     "active": true
+    },
+    {
+     "title": "↑ 复制图片",
+     "key": "upbar:toolbar/21",
+     "active": false
+    },
+    {
+     "title": "↓ 复制图片",
+     "key": "downbar:toolbar/21",
+     "active": false
+    },
+    {
+     "title": "主栏 · 原图",
+     "key": "movebar:toolbar/22",
+     "active": true
+    },
+    {
+     "title": "↑ 原图",
+     "key": "upbar:toolbar/22",
+     "active": false
+    },
+    {
+     "title": "↓ 原图",
+     "key": "downbar:toolbar/22",
+     "active": false
+    },
+    {
+     "title": "主栏 · 译图",
+     "key": "movebar:toolbar/23",
+     "active": true
+    },
+    {
+     "title": "↑ 译图",
+     "key": "upbar:toolbar/23",
+     "active": false
+    },
+    {
+     "title": "↓ 译图",
+     "key": "downbar:toolbar/23",
+     "active": false
+    },
+    {
+     "title": "主栏 · 显示文字层",
+     "key": "movebar:toolbar/24",
+     "active": true
+    },
+    {
+     "title": "↑ 显示文字层",
+     "key": "upbar:toolbar/24",
+     "active": false
+    },
+    {
+     "title": "↓ 显示文字层",
+     "key": "downbar:toolbar/24",
+     "active": false
+    },
+    {
+     "title": "主栏 · 关闭",
+     "key": "movebar:toolbar/26",
+     "active": true
+    },
+    {
+     "title": "↑ 关闭",
+     "key": "upbar:toolbar/26",
+     "active": false
+    },
+    {
+     "title": "↓ 关闭",
+     "key": "downbar:toolbar/26",
+     "active": false
+    }
+   ],
+   "note": "点击工具切换到主栏或更多。上下箭头调整同组顺序。",
+   "submit": ""
+  },
+  "ocrlang": {
+   "panel": "ocrlang",
+   "fields": [
+    {
+     "title": "Tesseract 语言",
+     "key": "ocr_language",
+     "value": "chi_sim+eng",
+     "secret": false
+    },
+    {
+     "title": "Paddle 语言",
+     "key": "paddle_language",
+     "value": "auto",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "",
+   "submit": "保存识别语言"
+  },
+  "ocr": {
+   "panel": "ocr",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "PaddleOCR",
+     "key": "use:paddle",
+     "active": true
+    },
+    {
+     "title": "Tesseract",
+     "key": "use:tesseract",
+     "active": false
+    },
+    {
+     "title": "按服务顺序尝试",
+     "key": "use:ordered",
+     "active": false
+    },
+    {
+     "title": "调整顺序",
+     "key": "open:order:ocr",
+     "active": false
+    },
+    {
+     "title": "添加服务",
+     "key": "open:new:ocr",
+     "active": false
+    },
+    {
+     "title": "识别语言",
+     "key": "open:ocrlang",
+     "active": false
+    }
+   ],
+   "note": "选择截图和图片中的文字识别服务。",
+   "submit": ""
+  },
+  "locale": {
+   "panel": "locale",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "跟随系统",
+     "key": "locale:system",
+     "active": false
+    },
+    {
+     "title": "English",
+     "key": "locale:en",
+     "active": false
+    },
+    {
+     "title": "简体中文",
+     "key": "locale:zh",
+     "active": true
+    },
+    {
+     "title": "繁體中文",
+     "key": "locale:zh-TW",
+     "active": false
+    },
+    {
+     "title": "日本語",
+     "key": "locale:ja",
+     "active": false
+    },
+    {
+     "title": "한국어",
+     "key": "locale:ko",
+     "active": false
+    },
+    {
+     "title": "Deutsch",
+     "key": "locale:de",
+     "active": false
+    },
+    {
+     "title": "Français",
+     "key": "locale:fr",
+     "active": false
+    },
+    {
+     "title": "Español",
+     "key": "locale:es",
+     "active": false
+    },
+    {
+     "title": "Italiano",
+     "key": "locale:it",
+     "active": false
+    },
+    {
+     "title": "Português (Brasil)",
+     "key": "locale:pt-BR",
+     "active": false
+    },
+    {
+     "title": "Português (Portugal)",
+     "key": "locale:pt-PT",
+     "active": false
+    },
+    {
+     "title": "Русский",
+     "key": "locale:ru",
+     "active": false
+    },
+    {
+     "title": "Українська",
+     "key": "locale:uk",
+     "active": false
+    },
+    {
+     "title": "Tiếng Việt",
+     "key": "locale:vi",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "languages": {
+   "panel": "languages",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "简体中文",
+     "key": "lang:zh-CN",
+     "active": true
+    },
+    {
+     "title": "繁体中文",
+     "key": "lang:zh-TW",
+     "active": true
+    },
+    {
+     "title": "英语",
+     "key": "lang:en",
+     "active": true
+    },
+    {
+     "title": "日语",
+     "key": "lang:ja",
+     "active": true
+    },
+    {
+     "title": "韩语",
+     "key": "lang:ko",
+     "active": true
+    },
+    {
+     "title": "德语",
+     "key": "lang:de",
+     "active": true
+    },
+    {
+     "title": "法语",
+     "key": "lang:fr",
+     "active": true
+    },
+    {
+     "title": "西班牙语",
+     "key": "lang:es",
+     "active": true
+    },
+    {
+     "title": "意大利语",
+     "key": "lang:it",
+     "active": true
+    },
+    {
+     "title": "葡萄牙语（巴西）",
+     "key": "lang:pt",
+     "active": true
+    },
+    {
+     "title": "葡萄牙语（葡萄牙）",
+     "key": "lang:pt-PT",
+     "active": true
+    },
+    {
+     "title": "俄语",
+     "key": "lang:ru",
+     "active": true
+    },
+    {
+     "title": "乌克兰语",
+     "key": "lang:uk",
+     "active": true
+    },
+    {
+     "title": "越南语",
+     "key": "lang:vi",
+     "active": true
+    },
+    {
+     "title": "南非荷兰语",
+     "key": "lang:af",
+     "active": false
+    },
+    {
+     "title": "阿尔巴尼亚语",
+     "key": "lang:sq",
+     "active": false
+    },
+    {
+     "title": "阿姆哈拉语",
+     "key": "lang:am",
+     "active": false
+    },
+    {
+     "title": "阿拉伯语",
+     "key": "lang:ar",
+     "active": false
+    },
+    {
+     "title": "阿拉贡语",
+     "key": "lang:an",
+     "active": false
+    },
+    {
+     "title": "亚美尼亚语",
+     "key": "lang:hy",
+     "active": false
+    },
+    {
+     "title": "阿萨姆语",
+     "key": "lang:as",
+     "active": false
+    },
+    {
+     "title": "阿斯图里亚斯语",
+     "key": "lang:ast",
+     "active": false
+    },
+    {
+     "title": "阿瓦尔语",
+     "key": "lang:av",
+     "active": false
+    },
+    {
+     "title": "阿塞拜疆语",
+     "key": "lang:az",
+     "active": false
+    },
+    {
+     "title": "孟加拉语",
+     "key": "lang:bn",
+     "active": false
+    },
+    {
+     "title": "巴什基尔语",
+     "key": "lang:ba",
+     "active": false
+    },
+    {
+     "title": "巴斯克语",
+     "key": "lang:eu",
+     "active": false
+    },
+    {
+     "title": "巴伐利亚语",
+     "key": "lang:bar",
+     "active": false
+    },
+    {
+     "title": "白俄罗斯语",
+     "key": "lang:be",
+     "active": false
+    },
+    {
+     "title": "博杰普尔语",
+     "key": "lang:bho",
+     "active": false
+    },
+    {
+     "title": "比科尔语",
+     "key": "lang:bcl",
+     "active": false
+    },
+    {
+     "title": "比什努普里亚曼尼普尔语",
+     "key": "lang:bpy",
+     "active": false
+    },
+    {
+     "title": "波斯尼亚语",
+     "key": "lang:bs",
+     "active": false
+    },
+    {
+     "title": "布列塔尼语",
+     "key": "lang:br",
+     "active": false
+    },
+    {
+     "title": "保加利亚语",
+     "key": "lang:bg",
+     "active": false
+    },
+    {
+     "title": "布里亚特语",
+     "key": "lang:bxr",
+     "active": false
+    },
+    {
+     "title": "缅甸语",
+     "key": "lang:my",
+     "active": false
+    },
+    {
+     "title": "粤语",
+     "key": "lang:yue",
+     "active": false
+    },
+    {
+     "title": "加泰罗尼亚语",
+     "key": "lang:ca",
+     "active": false
+    },
+    {
+     "title": "宿务语",
+     "key": "lang:ceb",
+     "active": false
+    },
+    {
+     "title": "中库尔德语",
+     "key": "lang:ckb",
+     "active": false
+    },
+    {
+     "title": "查瓦卡诺语",
+     "key": "lang:cbk",
+     "active": false
+    },
+    {
+     "title": "车臣语",
+     "key": "lang:ce",
+     "active": false
+    },
+    {
+     "title": "楚瓦什语",
+     "key": "lang:cv",
+     "active": false
+    },
+    {
+     "title": "康沃尔语",
+     "key": "lang:kw",
+     "active": false
+    },
+    {
+     "title": "科西嘉语",
+     "key": "lang:co",
+     "active": false
+    },
+    {
+     "title": "克罗地亚语",
+     "key": "lang:hr",
+     "active": false
+    },
+    {
+     "title": "捷克语",
+     "key": "lang:cs",
+     "active": false
+    },
+    {
+     "title": "丹麦语",
+     "key": "lang:da",
+     "active": false
+    },
+    {
+     "title": "迪维西语",
+     "key": "lang:dv",
+     "active": false
+    },
+    {
+     "title": "多特利语",
+     "key": "lang:dty",
+     "active": false
+    },
+    {
+     "title": "荷兰语",
+     "key": "lang:nl",
+     "active": false
+    },
+    {
+     "title": "埃及阿拉伯语",
+     "key": "lang:arz",
+     "active": false
+    },
+    {
+     "title": "艾米利亚-罗马涅语",
+     "key": "lang:roa",
+     "active": false
+    },
+    {
+     "title": "厄尔兹亚语",
+     "key": "lang:myv",
+     "active": false
+    },
+    {
+     "title": "世界语",
+     "key": "lang:eo",
+     "active": false
+    },
+    {
+     "title": "爱沙尼亚语",
+     "key": "lang:et",
+     "active": false
+    },
+    {
+     "title": "斐济印地语",
+     "key": "lang:hif",
+     "active": false
+    },
+    {
+     "title": "菲律宾语",
+     "key": "lang:tl",
+     "active": false
+    },
+    {
+     "title": "芬兰语",
+     "key": "lang:fi",
+     "active": false
+    },
+    {
+     "title": "加利西亚语",
+     "key": "lang:gl",
+     "active": false
+    },
+    {
+     "title": "格鲁吉亚语",
+     "key": "lang:ka",
+     "active": false
+    },
+    {
+     "title": "果阿孔卡尼语",
+     "key": "lang:gom",
+     "active": false
+    },
+    {
+     "title": "希腊语",
+     "key": "lang:el",
+     "active": false
+    },
+    {
+     "title": "瓜拉尼语",
+     "key": "lang:gn",
+     "active": false
+    },
+    {
+     "title": "古吉拉特语",
+     "key": "lang:gu",
+     "active": false
+    },
+    {
+     "title": "海地克里奥尔语",
+     "key": "lang:ht",
+     "active": false
+    },
+    {
+     "title": "希伯来语",
+     "key": "lang:he",
+     "active": false
+    },
+    {
+     "title": "印地语",
+     "key": "lang:hi",
+     "active": false
+    },
+    {
+     "title": "匈牙利语",
+     "key": "lang:hu",
+     "active": false
+    },
+    {
+     "title": "冰岛语",
+     "key": "lang:is",
+     "active": false
+    },
+    {
+     "title": "伊多语",
+     "key": "lang:io",
+     "active": false
+    },
+    {
+     "title": "伊洛卡诺语",
+     "key": "lang:ilo",
+     "active": false
+    },
+    {
+     "title": "印度尼西亚语",
+     "key": "lang:id",
+     "active": false
+    },
+    {
+     "title": "国际语",
+     "key": "lang:ia",
+     "active": false
+    },
+    {
+     "title": "国际文字（E）",
+     "key": "lang:ie",
+     "active": false
+    },
+    {
+     "title": "爱尔兰语",
+     "key": "lang:ga",
+     "active": false
+    },
+    {
+     "title": "爪哇语",
+     "key": "lang:jv",
+     "active": false
+    },
+    {
+     "title": "卡尔梅克语",
+     "key": "lang:xal",
+     "active": false
+    },
+    {
+     "title": "卡纳达语",
+     "key": "lang:kn",
+     "active": false
+    },
+    {
+     "title": "卡拉恰伊巴尔卡尔语",
+     "key": "lang:krc",
+     "active": false
+    },
+    {
+     "title": "哈萨克语",
+     "key": "lang:kk",
+     "active": false
+    },
+    {
+     "title": "高棉语",
+     "key": "lang:km",
+     "active": false
+    },
+    {
+     "title": "科米语",
+     "key": "lang:kv",
+     "active": false
+    },
+    {
+     "title": "库尔德语",
+     "key": "lang:ku",
+     "active": false
+    },
+    {
+     "title": "柯尔克孜语",
+     "key": "lang:ky",
+     "active": false
+    },
+    {
+     "title": "印度-雅利安语",
+     "key": "lang:pnb",
+     "active": false
+    },
+    {
+     "title": "老挝语",
+     "key": "lang:lo",
+     "active": false
+    },
+    {
+     "title": "拉丁语",
+     "key": "lang:la",
+     "active": false
+    },
+    {
+     "title": "拉脱维亚语",
+     "key": "lang:lv",
+     "active": false
+    },
+    {
+     "title": "列兹金语",
+     "key": "lang:lez",
+     "active": false
+    },
+    {
+     "title": "林堡语",
+     "key": "lang:li",
+     "active": false
+    },
+    {
+     "title": "立陶宛语",
+     "key": "lang:lt",
+     "active": false
+    },
+    {
+     "title": "逻辑语",
+     "key": "lang:jbo",
+     "active": false
+    },
+    {
+     "title": "伦巴第语",
+     "key": "lang:lmo",
+     "active": false
+    },
+    {
+     "title": "低地德语",
+     "key": "lang:nds",
+     "active": false
+    },
+    {
+     "title": "下索布语",
+     "key": "lang:dsb",
+     "active": false
+    },
+    {
+     "title": "卢森堡语",
+     "key": "lang:lb",
+     "active": false
+    },
+    {
+     "title": "马其顿语",
+     "key": "lang:mk",
+     "active": false
+    },
+    {
+     "title": "迈蒂利语",
+     "key": "lang:mai",
+     "active": false
+    },
+    {
+     "title": "马拉加斯语",
+     "key": "lang:mg",
+     "active": false
+    },
+    {
+     "title": "马来语",
+     "key": "lang:ms",
+     "active": false
+    },
+    {
+     "title": "马拉雅拉姆语",
+     "key": "lang:ml",
+     "active": false
+    },
+    {
+     "title": "马耳他语",
+     "key": "lang:mt",
+     "active": false
+    },
+    {
+     "title": "马恩语",
+     "key": "lang:gv",
+     "active": false
+    },
+    {
+     "title": "马拉地语",
+     "key": "lang:mr",
+     "active": false
+    },
+    {
+     "title": "马里语",
+     "key": "lang:mhr",
+     "active": false
+    },
+    {
+     "title": "马赞德兰语",
+     "key": "lang:mzn",
+     "active": false
+    },
+    {
+     "title": "米南佳保语",
+     "key": "lang:min",
+     "active": false
+    },
+    {
+     "title": "明格列尔语",
+     "key": "lang:xmf",
+     "active": false
+    },
+    {
+     "title": "米兰德斯语",
+     "key": "lang:mwl",
+     "active": false
+    },
+    {
+     "title": "蒙古语",
+     "key": "lang:mn",
+     "active": false
+    },
+    {
+     "title": "纳瓦特尔语",
+     "key": "lang:nah",
+     "active": false
+    },
+    {
+     "title": "那不勒斯语",
+     "key": "lang:nap",
+     "active": false
+    },
+    {
+     "title": "尼泊尔语",
+     "key": "lang:ne",
+     "active": false
+    },
+    {
+     "title": "尼瓦尔语",
+     "key": "lang:new",
+     "active": false
+    },
+    {
+     "title": "北弗里西亚语",
+     "key": "lang:frr",
+     "active": false
+    },
+    {
+     "title": "北卢尔语",
+     "key": "lang:lrc",
+     "active": false
+    },
+    {
+     "title": "书面挪威语",
+     "key": "lang:nb",
+     "active": false
+    },
+    {
+     "title": "挪威尼诺斯克语",
+     "key": "lang:nn",
+     "active": false
+    },
+    {
+     "title": "奥克语",
+     "key": "lang:oc",
+     "active": false
+    },
+    {
+     "title": "奥里亚语",
+     "key": "lang:or",
+     "active": false
+    },
+    {
+     "title": "奥塞梯语",
+     "key": "lang:os",
+     "active": false
+    },
+    {
+     "title": "普法尔茨德语",
+     "key": "lang:pfl",
+     "active": false
+    },
+    {
+     "title": "邦板牙语",
+     "key": "lang:pam",
+     "active": false
+    },
+    {
+     "title": "普什图语",
+     "key": "lang:ps",
+     "active": false
+    },
+    {
+     "title": "波斯语",
+     "key": "lang:fa",
+     "active": false
+    },
+    {
+     "title": "皮埃蒙特语",
+     "key": "lang:pms",
+     "active": false
+    },
+    {
+     "title": "波兰语",
+     "key": "lang:pl",
+     "active": false
+    },
+    {
+     "title": "旁遮普语",
+     "key": "lang:pa",
+     "active": false
+    },
+    {
+     "title": "克丘亚语",
+     "key": "lang:qu",
+     "active": false
+    },
+    {
+     "title": "罗马尼亚语",
+     "key": "lang:ro",
+     "active": false
+    },
+    {
+     "title": "罗曼什语",
+     "key": "lang:rm",
+     "active": false
+    },
+    {
+     "title": "卢森尼亚语",
+     "key": "lang:rue",
+     "active": false
+    },
+    {
+     "title": "萨哈语",
+     "key": "lang:sah",
+     "active": false
+    },
+    {
+     "title": "梵语",
+     "key": "lang:sa",
+     "active": false
+    },
+    {
+     "title": "萨丁语",
+     "key": "lang:sc",
+     "active": false
+    },
+    {
+     "title": "苏格兰语",
+     "key": "lang:sco",
+     "active": false
+    },
+    {
+     "title": "苏格兰盖尔语",
+     "key": "lang:gd",
+     "active": false
+    },
+    {
+     "title": "塞尔维亚语",
+     "key": "lang:sr",
+     "active": false
+    },
+    {
+     "title": "塞尔维亚-克罗地亚语",
+     "key": "lang:sh",
+     "active": false
+    },
+    {
+     "title": "西西里语",
+     "key": "lang:scn",
+     "active": false
+    },
+    {
+     "title": "信德语",
+     "key": "lang:sd",
+     "active": false
+    },
+    {
+     "title": "僧伽罗语",
+     "key": "lang:si",
+     "active": false
+    },
+    {
+     "title": "斯洛伐克语",
+     "key": "lang:sk",
+     "active": false
+    },
+    {
+     "title": "斯洛文尼亚语",
+     "key": "lang:sl",
+     "active": false
+    },
+    {
+     "title": "索马里语",
+     "key": "lang:so",
+     "active": false
+    },
+    {
+     "title": "南阿塞拜疆语",
+     "key": "lang:azb",
+     "active": false
+    },
+    {
+     "title": "巽他语",
+     "key": "lang:su",
+     "active": false
+    },
+    {
+     "title": "斯瓦希里语",
+     "key": "lang:sw",
+     "active": false
+    },
+    {
+     "title": "瑞典语",
+     "key": "lang:sv",
+     "active": false
+    },
+    {
+     "title": "瑞士德语",
+     "key": "lang:gsw",
+     "active": false
+    },
+    {
+     "title": "塔吉克语",
+     "key": "lang:tg",
+     "active": false
+    },
+    {
+     "title": "泰米尔语",
+     "key": "lang:ta",
+     "active": false
+    },
+    {
+     "title": "鞑靼语",
+     "key": "lang:tt",
+     "active": false
+    },
+    {
+     "title": "泰卢固语",
+     "key": "lang:te",
+     "active": false
+    },
+    {
+     "title": "泰语",
+     "key": "lang:th",
+     "active": false
+    },
+    {
+     "title": "藏语",
+     "key": "lang:bo",
+     "active": false
+    },
+    {
+     "title": "土耳其语",
+     "key": "lang:tr",
+     "active": false
+    },
+    {
+     "title": "土库曼语",
+     "key": "lang:tk",
+     "active": false
+    },
+    {
+     "title": "图瓦语",
+     "key": "lang:tyv",
+     "active": false
+    },
+    {
+     "title": "上索布语",
+     "key": "lang:hsb",
+     "active": false
+    },
+    {
+     "title": "乌尔都语",
+     "key": "lang:ur",
+     "active": false
+    },
+    {
+     "title": "维吾尔语",
+     "key": "lang:ug",
+     "active": false
+    },
+    {
+     "title": "乌兹别克语",
+     "key": "lang:uz",
+     "active": false
+    },
+    {
+     "title": "威尼斯语",
+     "key": "lang:vec",
+     "active": false
+    },
+    {
+     "title": "维普森语",
+     "key": "lang:vep",
+     "active": false
+    },
+    {
+     "title": "沃拉普克语",
+     "key": "lang:vo",
+     "active": false
+    },
+    {
+     "title": "瓦隆语",
+     "key": "lang:wa",
+     "active": false
+    },
+    {
+     "title": "瓦瑞语",
+     "key": "lang:war",
+     "active": false
+    },
+    {
+     "title": "威尔士语",
+     "key": "lang:cy",
+     "active": false
+    },
+    {
+     "title": "西佛兰德语",
+     "key": "lang:vls",
+     "active": false
+    },
+    {
+     "title": "西弗里西亚语",
+     "key": "lang:fy",
+     "active": false
+    },
+    {
+     "title": "西马里语",
+     "key": "lang:mrj",
+     "active": false
+    },
+    {
+     "title": "吴语",
+     "key": "lang:wuu",
+     "active": false
+    },
+    {
+     "title": "意第绪语",
+     "key": "lang:yi",
+     "active": false
+    },
+    {
+     "title": "约鲁巴语",
+     "key": "lang:yo",
+     "active": false
+    },
+    {
+     "title": "扎扎语",
+     "key": "lang:diq",
+     "active": false
+    }
+   ],
+   "note": "已开启的语言会优先显示在翻译窗口中。",
+   "submit": ""
+  },
+  "typography": {
+   "panel": "typography",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "跟随主题",
+     "key": "accent:preset",
+     "active": true
+    },
+    {
+     "title": "蓝色",
+     "key": "accent:blue",
+     "active": false
+    },
+    {
+     "title": "紫色",
+     "key": "accent:purple",
+     "active": false
+    },
+    {
+     "title": "品红",
+     "key": "accent:fuchsia",
+     "active": false
+    },
+    {
+     "title": "玫红",
+     "key": "accent:rose",
+     "active": false
+    },
+    {
+     "title": "琥珀色",
+     "key": "accent:amber",
+     "active": false
+    },
+    {
+     "title": "绿色",
+     "key": "accent:green",
+     "active": false
+    },
+    {
+     "title": "青色",
+     "key": "accent:cyan",
+     "active": false
+    },
+    {
+     "title": "石色",
+     "key": "accent:stone",
+     "active": false
+    },
+    {
+     "title": "小号",
+     "key": "fontscale:small",
+     "active": false
+    },
+    {
+     "title": "标准",
+     "key": "fontscale:standard",
+     "active": true
+    },
+    {
+     "title": "大号",
+     "key": "fontscale:large",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "appearance": {
+   "panel": "appearance",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "窗口位置",
+     "key": "open:placement",
+     "active": false
+    },
+    {
+     "title": "托盘单击操作",
+     "key": "open:trayclick",
+     "active": false
+    },
+    {
+     "title": "启动时打开设置",
+     "key": "appearance:open_settings_on_start",
+     "active": false
+    },
+    {
+     "title": "保留最近原文",
+     "key": "appearance:remember_source",
+     "active": false
+    },
+    {
+     "title": "启动时置顶",
+     "key": "appearance:gpui_pin",
+     "active": false
+    },
+    {
+     "title": "划词和截图翻译时隐藏原文",
+     "key": "appearance:hide_source",
+     "active": false
+    },
+    {
+     "title": "划词和截图翻译时隐藏语言栏",
+     "key": "appearance:hide_languages",
+     "active": false
+    },
+    {
+     "title": "输入窗口失去焦点时收起",
+     "key": "appearance:close_on_blur",
+     "active": false
+    },
+    {
+     "title": "按 Enter 翻译，Shift + Enter 换行",
+     "key": "appearance:gpui_enter",
+     "active": false
+    },
+    {
+     "title": "启动时收至托盘",
+     "key": "appearance:gpui_background",
+     "active": false
+    }
+   ],
+   "note": "窗口置顶与启动选项在下次启动时生效。",
+   "submit": ""
+  },
+  "trayclick": {
+   "panel": "trayclick",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "文本翻译",
+     "key": "trayclick:input",
+     "active": true
+    },
+    {
+     "title": "打开设置",
+     "key": "trayclick:open-settings",
+     "active": false
+    },
+    {
+     "title": "选区截图",
+     "key": "trayclick:capture",
+     "active": false
+    },
+    {
+     "title": "截图识别",
+     "key": "trayclick:ocr",
+     "active": false
+    },
+    {
+     "title": "截图翻译",
+     "key": "trayclick:shot",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "placement": {
+   "panel": "placement",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "输入 · 屏幕居中",
+     "key": "position:input_position/screen-center",
+     "active": true
+    },
+    {
+     "title": "输入 · 跟随鼠标",
+     "key": "position:input_position/cursor",
+     "active": false
+    },
+    {
+     "title": "输入 · 记住上次位置",
+     "key": "position:input_position/remember-last",
+     "active": false
+    },
+    {
+     "title": "划词与截图 · 屏幕居中",
+     "key": "position:selection_position/screen-center",
+     "active": false
+    },
+    {
+     "title": "划词与截图 · 跟随鼠标",
+     "key": "position:selection_position/cursor",
+     "active": true
+    },
+    {
+     "title": "划词与截图 · 记住上次位置",
+     "key": "position:selection_position/remember-last",
+     "active": false
+    }
+   ],
+   "note": "窗口定位使用 KDE Wayland 的可用区域，其他桌面由系统安排。",
+   "submit": ""
+  },
+  "glossary": {
+   "panel": "glossary",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "新增术语",
+     "key": "open:term",
+     "active": false
+    },
+    {
+     "title": "导入 CSV",
+     "key": "file:terms",
+     "active": false
+    },
+    {
+     "title": "导出 CSV",
+     "key": "file:termsout",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "term": {
+   "panel": "term",
+   "fields": [
+    {
+     "title": "原词",
+     "key": "word",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "译词",
+     "key": "translation",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "源语言",
+     "key": "src",
+     "value": "*",
+     "secret": false
+    },
+    {
+     "title": "目标语言",
+     "key": "dst",
+     "value": "*",
+     "secret": false
+    },
+    {
+     "title": "启用",
+     "key": "flag",
+     "value": "1",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "语言代码可填 en、zh-CN 或 *。启用填 1，停用填 0。",
+   "submit": "保存术语"
+  },
+  "selectionbar": {
+   "panel": "selectionbar",
+   "fields": [
+    {
+     "title": "水平偏移",
+     "key": "dx",
+     "value": "12",
+     "secret": false
+    },
+    {
+     "title": "垂直偏移",
+     "key": "dy",
+     "value": "12",
+     "secret": false
+    }
+   ],
+   "buttons": [
+    {
+     "title": "仅图标",
+     "key": "display:icon",
+     "active": false
+    },
+    {
+     "title": "仅文字",
+     "key": "display:text",
+     "active": true
+    },
+    {
+     "title": "图标与文字",
+     "key": "display:both",
+     "active": false
+    },
+    {
+     "title": "纵向排列",
+     "key": "vertical",
+     "active": false
+    },
+    {
+     "title": "双击选词触发",
+     "key": "double",
+     "active": true
+    },
+    {
+     "title": "翻译并复制",
+     "key": "assist:translate-copy",
+     "active": false
+    },
+    {
+     "title": "翻译并替换",
+     "key": "assist:replace",
+     "active": false
+    },
+    {
+     "title": "朗读",
+     "key": "assist:speak",
+     "active": false
+    },
+    {
+     "title": "复制",
+     "key": "assist:copy-selection",
+     "active": true
+    },
+    {
+     "title": "粘贴",
+     "key": "assist:paste",
+     "active": true
+    },
+    {
+     "title": "应用范围",
+     "key": "open:selectionfilter",
+     "active": false
+    }
+   ],
+   "note": "位置偏移适用于 KDE Wayland。双击过滤需桌面提供点击事件。",
+   "submit": "保存偏移"
+  },
+  "keys": {
+   "panel": "keys",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "新增语言组合",
+     "key": "open:pair",
+     "active": false
+    },
+    {
+     "title": "输入翻译  ",
+     "key": "open:key:local",
+     "active": false
+    },
+    {
+     "title": "输入框快捷转译  ",
+     "key": "open:key:field",
+     "active": false
+    },
+    {
+     "title": "划词翻译  ",
+     "key": "open:key:local-selection",
+     "active": false
+    },
+    {
+     "title": "划词翻译并复制  ",
+     "key": "open:key:translate-copy",
+     "active": false
+    },
+    {
+     "title": "划词翻译并替换  ",
+     "key": "open:key:replace",
+     "active": false
+    },
+    {
+     "title": "划词朗读  ",
+     "key": "open:key:speak",
+     "active": false
+    },
+    {
+     "title": "语音输入  ",
+     "key": "open:key:voice",
+     "active": false
+    },
+    {
+     "title": "选区截图  ",
+     "key": "open:key:capture",
+     "active": false
+    },
+    {
+     "title": "贴图  ",
+     "key": "open:key:pin",
+     "active": false
+    },
+    {
+     "title": "截图并复制  ",
+     "key": "open:key:capture-copy",
+     "active": false
+    },
+    {
+     "title": "截图识别  ",
+     "key": "open:key:ocr",
+     "active": false
+    },
+    {
+     "title": "截图翻译  ",
+     "key": "open:key:shot",
+     "active": false
+    },
+    {
+     "title": "原图翻译  ",
+     "key": "open:key:overlay",
+     "active": false
+    },
+    {
+     "title": "识别二维码和条形码  ",
+     "key": "open:key:barcode",
+     "active": false
+    },
+    {
+     "title": "截图识别并复制  ",
+     "key": "open:key:ocr-copy",
+     "active": false
+    },
+    {
+     "title": "截图翻译并复制  ",
+     "key": "open:key:shot-copy",
+     "active": false
+    },
+    {
+     "title": "文档文本翻译  ",
+     "key": "open:key:document",
+     "active": false
+    },
+    {
+     "title": "拼接滚动截图  ",
+     "key": "open:key:stitch",
+     "active": false
+    },
+    {
+     "title": "编辑术语库  ",
+     "key": "open:key:glossary",
+     "active": false
+    },
+    {
+     "title": "粘贴  ",
+     "key": "open:key:paste",
+     "active": false
+    },
+    {
+     "title": "历史记录  ",
+     "key": "open:key:history",
+     "active": false
+    },
+    {
+     "title": "扩展动作设置  ",
+     "key": "open:key:preferences",
+     "active": false
+    }
+   ],
+   "note": "",
+   "submit": ""
+  },
+  "key:preferences": {
+   "panel": "key:preferences",
+   "fields": [
+    {
+     "title": "扩展动作设置",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:history": {
+   "panel": "key:history",
+   "fields": [
+    {
+     "title": "历史记录",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:paste": {
+   "panel": "key:paste",
+   "fields": [
+    {
+     "title": "粘贴",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:glossary": {
+   "panel": "key:glossary",
+   "fields": [
+    {
+     "title": "编辑术语库",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:stitch": {
+   "panel": "key:stitch",
+   "fields": [
+    {
+     "title": "拼接滚动截图",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:document": {
+   "panel": "key:document",
+   "fields": [
+    {
+     "title": "文档文本翻译",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:shot-copy": {
+   "panel": "key:shot-copy",
+   "fields": [
+    {
+     "title": "截图翻译并复制",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:ocr-copy": {
+   "panel": "key:ocr-copy",
+   "fields": [
+    {
+     "title": "截图识别并复制",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:barcode": {
+   "panel": "key:barcode",
+   "fields": [
+    {
+     "title": "识别二维码和条形码",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:overlay": {
+   "panel": "key:overlay",
+   "fields": [
+    {
+     "title": "原图翻译",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:shot": {
+   "panel": "key:shot",
+   "fields": [
+    {
+     "title": "截图翻译",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:ocr": {
+   "panel": "key:ocr",
+   "fields": [
+    {
+     "title": "截图识别",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:capture-copy": {
+   "panel": "key:capture-copy",
+   "fields": [
+    {
+     "title": "截图并复制",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:pin": {
+   "panel": "key:pin",
+   "fields": [
+    {
+     "title": "贴图",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:capture": {
+   "panel": "key:capture",
+   "fields": [
+    {
+     "title": "选区截图",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:voice": {
+   "panel": "key:voice",
+   "fields": [
+    {
+     "title": "语音输入",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:speak": {
+   "panel": "key:speak",
+   "fields": [
+    {
+     "title": "划词朗读",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:replace": {
+   "panel": "key:replace",
+   "fields": [
+    {
+     "title": "划词翻译并替换",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:translate-copy": {
+   "panel": "key:translate-copy",
+   "fields": [
+    {
+     "title": "划词翻译并复制",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:local-selection": {
+   "panel": "key:local-selection",
+   "fields": [
+    {
+     "title": "划词翻译",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:field": {
+   "panel": "key:field",
+   "fields": [
+    {
+     "title": "输入框快捷转译",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "key:local": {
+   "panel": "key:local",
+   "fields": [
+    {
+     "title": "输入翻译",
+     "key": "shortcut",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "例如 Alt+G，留空解除绑定。",
+   "submit": "应用快捷键"
+  },
+  "pair": {
+   "panel": "pair",
+   "fields": [
+    {
+     "title": "首选目标语言代码",
+     "key": "primary",
+     "value": "zh-CN",
+     "secret": false
+    },
+    {
+     "title": "备用目标语言代码",
+     "key": "fallback",
+     "value": "en",
+     "secret": false
+    }
+   ],
+   "buttons": [],
+   "note": "选择两个不同的语言代码，例如 zh-CN、en、ja。保存后可设置快捷键。",
+   "submit": "创建语言组合"
+  },
+  "general": {
+   "panel": "general",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "划词应用范围",
+     "key": "open:selectionfilter",
+     "active": false
+    },
+    {
+     "title": "按译文长度调整窗口",
+     "key": "flag:auto_window_size",
+     "active": false
+    },
+    {
+     "title": "在原文区显示预处理结果",
+     "key": "flag:show_preprocessed",
+     "active": false
+    },
+    {
+     "title": "识别后显示结果面板",
+     "key": "flag:ocr_panel",
+     "active": true
+    },
+    {
+     "title": "识别结果失焦时收起",
+     "key": "flag:ocr_close_on_blur",
+     "active": false
+    },
+    {
+     "title": "语音识别后翻译",
+     "key": "flag:voice_translate",
+     "active": false
+    },
+    {
+     "title": "使用已配置的语音润色服务",
+     "key": "flag:voice_polish",
+     "active": false
+    },
+    {
+     "title": "允许在线语言检测",
+     "key": "flag:online_detection",
+     "active": false
+    },
+    {
+     "title": "渲染 Markdown 译文",
+     "key": "flag:render_markdown",
+     "active": false
+    },
+    {
+     "title": "翻译后自动复制",
+     "key": "flag:auto_copy",
+     "active": false
+    },
+    {
+     "title": "记住上次原文",
+     "key": "flag:remember_source",
+     "active": false
+    },
+    {
+     "title": "使用术语库",
+     "key": "flag:glossary_enabled",
+     "active": true
+    },
+    {
+     "title": "合并单个换行",
+     "key": "flag:join_lines",
+     "active": false
+    },
+    {
+     "title": "拆分下划线",
+     "key": "flag:split_underscore",
+     "active": false
+    },
+    {
+     "title": "拆分连字符",
+     "key": "flag:split_hyphen",
+     "active": false
+    },
+    {
+     "title": "拆分小驼峰",
+     "key": "flag:split_lower_camel",
+     "active": false
+    },
+    {
+     "title": "拆分大驼峰",
+     "key": "flag:split_upper_camel",
+     "active": false
+    },
+    {
+     "title": "识别后合并换行",
+     "key": "flag:ocr_join_lines",
+     "active": false
+    },
+    {
+     "title": "识别后自动复制",
+     "key": "flag:ocr_auto_copy",
+     "active": false
+    },
+    {
+     "title": "保存截图",
+     "key": "flag:save_captures",
+     "active": false
+    },
+    {
+     "title": "图片翻译合并段落",
+     "key": "flag:ocr_merge_paragraphs",
+     "active": true
+    },
+    {
+     "title": "自动复制通知",
+     "key": "flag:notify_auto_copy",
+     "active": false
+    },
+    {
+     "title": "全屏时暂停快捷键",
+     "key": "flag:disable_fullscreen_shortcuts",
+     "active": false
+    }
+   ],
+   "note": "高亮的选项已开启。",
+   "submit": ""
+  },
+  "speech": {
+   "panel": "speech",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "系统 TTS",
+     "key": "use:",
+     "active": true
+    },
+    {
+     "title": "按服务顺序尝试",
+     "key": "use:ordered",
+     "active": false
+    },
+    {
+     "title": "调整顺序",
+     "key": "open:order:speech",
+     "active": false
+    },
+    {
+     "title": "添加服务",
+     "key": "open:new:speech",
+     "active": false
+    },
+    {
+     "title": "本地音色和语速",
+     "key": "open:voiceout",
+     "active": false
+    }
+   ],
+   "note": "选择朗读服务。",
+   "submit": ""
+  },
+  "voice": {
+   "panel": "voice",
+   "fields": [
+    {
+     "title": "麦克风 · 留空使用默认设备",
+     "key": "microphone",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "语音语言 · auto / zh / en",
+     "key": "voice_language",
+     "value": "auto",
+     "secret": false
+    },
+    {
+     "title": "菜单录音时长（秒）",
+     "key": "seconds",
+     "value": "6",
+     "secret": false
+    },
+    {
+     "title": "Whisper 模型文件",
+     "key": "whisper_path",
+     "value": "~/.local/share/manggo-replica/offline/ggml-tiny.bin",
+     "secret": false
+    },
+    {
+     "title": "语音翻译目标",
+     "key": "voice_target",
+     "value": "zh-CN",
+     "secret": false
+    },
+    {
+     "title": "润色服务地址",
+     "key": "voice_endpoint",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "润色模型",
+     "key": "voice_model",
+     "value": "",
+     "secret": false
+    },
+    {
+     "title": "润色 API Key · 留空保留",
+     "key": "voice_api_key",
+     "value": "",
+     "secret": true
+    }
+   ],
+   "buttons": [
+    {
+     "title": "按住快捷键录音",
+     "key": "trigger:hold",
+     "active": true
+    },
+    {
+     "title": "再次按键结束",
+     "key": "trigger:toggle",
+     "active": false
+    },
+    {
+     "title": "whisper-tiny",
+     "key": "asr:whisper-tiny",
+     "active": true
+    },
+    {
+     "title": "whisper-base",
+     "key": "asr:whisper-base",
+     "active": false
+    },
+    {
+     "title": "whisper-small",
+     "key": "asr:whisper-small",
+     "active": false
+    },
+    {
+     "title": "whisper-medium",
+     "key": "asr:whisper-medium",
+     "active": false
+    },
+    {
+     "title": "whisper-large-v3",
+     "key": "asr:whisper-large-v3",
+     "active": false
+    },
+    {
+     "title": "whisper-large-v3-turbo",
+     "key": "asr:whisper-large-v3-turbo",
+     "active": false
+    },
+    {
+     "title": "qwen-0.6b",
+     "key": "asr:qwen-0.6b",
+     "active": false
+    },
+    {
+     "title": "qwen-1.7b",
+     "key": "asr:qwen-1.7b",
+     "active": false
+    },
+    {
+     "title": "下载 / 校验语音模型",
+     "key": "confirm:download_asr",
+     "active": false
+    },
+    {
+     "title": "预览",
+     "key": "delivery:preview",
+     "active": true
+    },
+    {
+     "title": "复制",
+     "key": "delivery:copy",
+     "active": false
+    },
+    {
+     "title": "写入原输入框",
+     "key": "delivery:paste",
+     "active": false
+    }
+   ],
+   "note": "启用语音润色或翻译后，识别文本可能发送到所选服务。",
+   "submit": "保存录音设置"
+  },
+  "network": {
+   "panel": "network",
+   "fields": [
+    {
+     "title": "代理地址",
+     "key": "proxy_url",
+     "value": "",
+     "secret": false
+    }
+   ],
+   "buttons": [
+    {
+     "title": "跟随系统",
+     "key": "proxy:system",
+     "active": true
+    },
+    {
+     "title": "直接连接",
+     "key": "proxy:direct",
+     "active": false
+    },
+    {
+     "title": "手动代理",
+     "key": "proxy:manual",
+     "active": false
+    }
+   ],
+   "note": "微软和 Google 翻译共用此设置。先输入代理地址，再点「手动代理」启用，例如 http://127.0.0.1:7890。",
+   "submit": "保存地址"
+  },
+  "translation": {
+   "panel": "translation",
+   "fields": [],
+   "buttons": [
+    {
+     "title": "本地中英模型",
+     "key": "use:local",
+     "active": true
+    },
+    {
+     "title": "MyMemory（在线）",
+     "key": "use:online",
+     "active": false
+    },
+    {
+     "title": "英文词典 ECDICT",
+     "key": "use:ecdict",
+     "active": false
+    },
+    {
+     "title": "按服务顺序尝试",
+     "key": "use:ordered",
+     "active": false
+    },
+    {
+     "title": "调整顺序",
+     "key": "open:order:translation",
+     "active": false
+    },
+    {
+     "title": "选择显示的服务",
+     "key": "open:visible",
+     "active": false
+    },
+    {
+     "title": "语言检测服务",
+     "key": "open:detector",
+     "active": false
+    },
+    {
+     "title": "添加服务",
+     "key": "open:new:translation",
+     "active": false
+    },
+    {
+     "title": "安装 ECDICT 离线词典",
+     "key": "confirm:dictionary",
+     "active": false
+    },
+    {
+     "title": "安装扩展词典",
+     "key": "confirm:dictionary_extended",
+     "active": false
+    }
+   ],
+   "note": "切换到「已配置服务」后使用下方服务。",
+   "submit": ""
+  }
+ }
+}

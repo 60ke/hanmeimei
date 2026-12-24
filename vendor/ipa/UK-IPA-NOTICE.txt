@@ -1,0 +1,5 @@
+en-GB.tsv.gz contains the unmodified en_UK.txt data (English, Received Pronunciation) from open-dict-data/ipa-dict, compressed with gzip. Decompress it with gzip -dc en-GB.tsv.gz to obtain the complete editable TSV source.
+https://github.com/open-dict-data/ipa-dict/blob/master/data/en_UK.txt
+Derived from ipacards by Leonardo Boiko (@leoboiko)
+https://github.com/leoboiko/ipacards
+Distributed under GPL version 3. See UK-IPA-GPL-3.txt.

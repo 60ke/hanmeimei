@@ -124,6 +124,25 @@ def translate(text, source_override=None, target_override=None,*,engine_override
             result.append(html.unescape(data['responseData']['translatedText']))
     return ''.join(result)
 
+def system_ocr(path, cfg, tsv=False):
+    import shutil
+    exe = shutil.which("tesseract", path=ENV["PATH"])
+    if not exe:
+        raise ValueError("未安装文字识别引擎，请安装 Tesseract 及中英文语言包，或在设置中选择图片识别服务")
+    env = ENV if str(exe).startswith(str(DEPS)) else os.environ
+    available = subprocess.check_output([exe, "--list-langs"], text=True, env=env).splitlines()
+    languages = [v for v in cfg.get("ocr_language", "chi_sim+eng").split("+") if v in available]
+    if not languages:
+        raise ValueError("未找到对应识别语言包，请安装 Tesseract 语言包或调整识别语言")
+    args = [exe, str(path), "stdout", "-l", "+".join(languages), "--psm", "6"]
+    if tsv:
+        args.extend(["-c", "tessedit_create_tsv=1"])
+    try:
+        return subprocess.check_output(args, env=env, text=True, timeout=90).rstrip("\n")
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("截图识别失败，请重新框选清晰的文字区域") from exc
+
+
 def recognize(path,tsv=False,*,engine_override=None):
     cfg=prefs()
     if engine_override is not None:cfg={**cfg,'ocr_engine':engine_override}
@@ -140,7 +159,11 @@ def recognize(path,tsv=False,*,engine_override=None):
         result=recognize_file(CONFIG,engine[8:],path,tsv,cfg.get('ocr_api_language','auto'))
     elif engine=='paddle':
         import paddle_recognize
-        result=paddle_recognize.recognize(path,tsv,cfg.get('paddle_language','auto'))
+        runtime = paddle_recognize.ROOT / ".ocr-env/bin/python"
+        if sys.platform == "linux" and (not os.access(runtime, os.X_OK) or not paddle_recognize.DETECTOR.is_file()):
+            result = system_ocr(path, cfg, tsv)
+        else:
+            result = paddle_recognize.recognize(path,tsv,cfg.get('paddle_language','auto'))
     else:
         cmd=['tesseract',path,'stdout']
         if (MODELS/'tessdata').is_dir():

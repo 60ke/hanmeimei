@@ -1,9 +1,7 @@
 name: Build Linux desktop
 
 on:
-  push:
-    branches: ["**"]
-  pull_request:
+  # Legacy Qt packages are built manually only.
   workflow_dispatch:
 
 permissions:

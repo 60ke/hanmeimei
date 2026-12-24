@@ -158,6 +158,8 @@ impl Desktop {
                 key.strip_prefix("editmode:") == Some(&self.editor.mode),
                 cx,
             )
+            .h(px(menu_height(self.preferences.scale)))
+            .flex_none()
         };
         col()
             .size_full()
@@ -165,8 +167,7 @@ impl Desktop {
             .bg(rgb(t.page))
             .text_color(rgb(t.ink))
             .child(
-                row()
-                    .flex_wrap()
+                menu_row()
                     .child(b("section:", "返回翻译", false, cx))
                     .when(!more.is_empty(), |d| {
                         d.child(b("more-tools", "更多", self.show_more, cx))
@@ -174,11 +175,10 @@ impl Desktop {
                     .when(self.busy, |d| d.child(b("cancel", "取消", true, cx))),
             )
             .child(
-                row()
+                menu_row()
                     .id("edit-tools")
-                    .max_h(px(140.))
+                    .max_h(three_rows(self.preferences.scale))
                     .overflow_y_scroll()
-                    .flex_wrap()
                     .children(tools.into_iter().map(|item| tool(item, cx)))
                     .when(self.show_more, |d| {
                         d.children(

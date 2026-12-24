@@ -26,6 +26,7 @@ impl Assistant {
 impl Render for Assistant {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         row()
+            .font_family(ui_font())
             .when(self.vertical, |d| d.flex_col())
             .size_full()
             .bg(rgb(0xffffff))

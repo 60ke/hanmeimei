@@ -2,6 +2,7 @@
 name = "hanmeimei-desktop"
 version = "0.2.1"
 edition = "2024"
+default-run = "hanmeimei-desktop"
 [dependencies]
 gpui = "0.2.2"
 gpui-component = "=0.5.1"
@@ -9,6 +10,34 @@ async-channel = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 libc = "=0.2.182"
+anyhow = "1"
+flate2 = "1"
+sha2 = "0.10"
+rusqlite = {version="0.37", features=["bundled","backup"]}
+reqwest = {version="0.12", default-features=false,features=["rustls-tls-native-roots","blocking","json","system-proxy","multipart"]}
+edge-tts-rust = "=0.1.7"
+rustls = {version="0.23",default-features=false,features=["aws_lc_rs"]}
+tokio = {version="1",features=["rt-multi-thread"]}
+tempfile = "3"
+image = "0.25"
+csv = "1"
+sherpa-onnx = "=2.0.4"
+ort = {version="=2.0.0-rc.12", default-features=false, features=["std","api-18"]}
+ort-sys = {version="=2.0.0-rc.12",default-features=false,features=["disable-linking"]}
+cosmic-text = "0.14.2"
+ct2rs = {version="0.12",default-features=false,features=["ruy","sentencepiece"]}
+base64="0.22"
+regex="1"
+rquickjs={version="0.15",features=["loader"]}
+dirs = "6"
+zip = {version="4",default-features=false,features=["deflate"]}
+[target.'cfg(target_os="linux")'.dependencies]
+ksni = {version="0.3",features=["blocking"]}
+zbus = "5"
+
 [profile.dev]
 debug = 0
 incremental = false
+[dependencies.llama-cpp-2]
+version = "=0.1.161"
+default-features = false

@@ -40,7 +40,7 @@ def placement(mode, cfg):
     return program
 
 
-def request(process, mode, *, popup=False, remember=False):
+def request(process, mode, *, popup=False, remember=False, capture=False):
     if (
         not process
         or sys.platform != "linux"
@@ -65,7 +65,13 @@ def request(process, mode, *, popup=False, remember=False):
             query = (
                 "(()=>{const w=workspace.windowList().find(w=>Number(w.pid)==="
                 + str(int(process.pid))
-                + ("" if popup else ' && w.caption==="韩梅梅"')
+                + (
+                    ' && w.caption==="韩梅梅 · 截图翻译"'
+                    if capture
+                    else ""
+                    if popup
+                    else ' && w.caption==="韩梅梅"'
+                )
                 + ");if(!w)return 'absent';"
                 + operation
                 + "})()"
@@ -82,3 +88,33 @@ def request(process, mode, *, popup=False, remember=False):
         return False
 
     GLib.timeout_add(1 if remember else 100, apply, 0)
+
+
+def pointer():
+    """Read pointer near the selection end. KDE Wayland places the window via KWin."""
+    try:
+        if sys.platform == "linux":
+            if os.getenv("WAYLAND_DISPLAY"):
+                return None
+            import ctypes as ct
+
+            lib = ct.CDLL("libX11.so.6")
+            lib.XOpenDisplay.restype = ct.c_void_p
+            display = lib.XOpenDisplay(None)
+            if not display:
+                return None
+            handle = ct.c_void_p(display)
+            try:
+                lib.XDefaultRootWindow.restype = ct.c_ulong
+                root = ct.c_ulong(lib.XDefaultRootWindow(handle))
+                values = [ct.c_ulong(), ct.c_ulong()] + [ct.c_int() for _ in range(5)]
+                if lib.XQueryPointer(handle, root, *(ct.byref(v) for v in values)):
+                    return [v.value for v in values[2:4]]
+                return None
+            finally:
+                lib.XCloseDisplay(handle)
+        from pynput.mouse import Controller
+
+        return Controller().position
+    except (ImportError, OSError, AttributeError, RuntimeError):
+        return None

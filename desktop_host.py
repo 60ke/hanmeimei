@@ -16,29 +16,10 @@ from theme_presets import PRESETS
 from translation_preferences import preprocess
 
 
-def system_ocr(path, cfg):
-    import shutil
-    exe = shutil.which("tesseract", path=tr.ENV["PATH"])
-    if not exe:
-        raise ValueError("未安装文字识别引擎，请安装 Tesseract 及中英文语言包，或在设置中选择图片识别服务")
-    env = tr.ENV if str(exe).startswith(str(tr.DEPS)) else os.environ
-    available = subprocess.check_output([exe, "--list-langs"], text=True, env=env).splitlines()
-    languages = [v for v in cfg.get("ocr_language", "chi_sim+eng").split("+") if v in available]
-    if not languages:
-        raise ValueError("未找到对应识别语言包，请安装 Tesseract 语言包或调整识别语言")
-    return subprocess.check_output([exe, str(path), "stdout", "-l", "+".join(languages),
-                                    "--psm", "6"], env=env, text=True, timeout=90).strip()
-
-
 def worker():
     request = json.load(sys.stdin)
     if request["action"] == "ocr":
         path = Path(request["path"])
-        cfg = tr.prefs()
-        if sys.platform == "linux" and cfg.get("ocr_engine", "paddle") == "paddle":
-            import paddle_recognize as paddle
-            if not (paddle.ROOT / ".ocr-env/bin/python").is_file() or not paddle.DETECTOR.is_file():
-                return system_ocr(path, cfg)
         return tr.recognize(path)
     return tr.translate(
         request["text"],
@@ -143,7 +124,7 @@ class Host:
         p.wait()
         if self.view is p:
             self.view = None
-            if not self.platform or not self.platform.background:
+            if not self.platform or not self.platform.background or not tr.prefs().get("tray_close",True):
                 self.quit()
 
     def quit(self):
@@ -226,6 +207,9 @@ class Host:
         text = r.get("text", "")
         if a == "quit":
             self.quit()
+        elif a == "place_capture":
+            from desktop_position import request
+            request(self.view, "cursor", capture=True)
         elif a in ("place", "remember"):
             from desktop_position import request
 
@@ -291,6 +275,21 @@ class Host:
                 self.platform.toggle(a, enabled)
             prefs.save(**{name: enabled})
             self.send(**{a: enabled})
+        elif a == "reading":
+            self.send(**prefs.reading(key), status="设置已自动保存")
+        elif a == "lookup":
+            from desktop_words import lookup
+            self.send(entry=lookup(text))
+        elif a == "wordtranslate":
+            def word_translation():
+                from desktop_words import lookup
+                item = lookup(text)
+                item["meaning"] = self.translate(text, dict(engine=r["engine"], target="zh-CN"))["result"]
+                return dict(entry=item, status="翻译完成")
+            self.start(word_translation, "正在查词…")
+        elif a == "pronounce":
+            from desktop_words import pronounce
+            self.start(lambda: pronounce(self, text, key), "正在播放单词发音…")
         elif a == "theme" and key in PRESETS:
             prefs.save(ui_preset=key, ui_theme="dark" if key == "focus" else "light")
         elif a == "engine" and key in desktop_online.ENGINES:
@@ -448,7 +447,7 @@ class Host:
                     errors.append((names.get(provider, provider), str(exc)))
             if not value:
                 raise ValueError(" / ".join(m for _, m in errors))
-            additional.extend(errors)
+            additional.extend((k, e) for k, e in errors if "ECDICT 未找到" not in e)
         self.check()
         if not value.strip():
             raise ValueError("翻译结果为空")
@@ -766,7 +765,7 @@ class Host:
             try:
                 return self.perform(key)
             finally:
-                if key in ("shot", "ocr", "shot-copy", "ocr-copy"):
+                if key in ("shot", "ocr", "shot-copy", "ocr-copy") and (key != "shot" or not self.view):
                     self.present()
         self.start(execute, "请选择截图区域" if key in ("shot", "ocr") else "正在处理…")
 
