@@ -9,7 +9,60 @@ from backup_tools import SECTIONS, atomic_write
 from glossary_terms import load, read_rows, serialize, HEADER
 from service_order import choices, records, save_order
 
+ACCENTS = {
+    "blue": ("蓝色", 0x1447E6),
+    "purple": ("紫色", 0x8200DB),
+    "fuchsia": ("品红", 0xA800B7),
+    "rose": ("玫红", 0xC70036),
+    "amber": ("琥珀色", 0xBD5000),
+    "green": ("绿色", 0x008236),
+    "cyan": ("青色", 0x007595),
+    "stone": ("石色", 0x1C1917),
+}
+SELECTION = [
+    ("local-selection", "翻译", "译"),
+    ("translate-copy", "翻译并复制", "译⧉"),
+    ("replace", "翻译并替换", "⇄"),
+    ("speak", "朗读", "◖))"),
+    ("copy-selection", "复制", "⧉"),
+    ("paste", "粘贴", "▤"),
+    ("close", "关闭", "×"),
+]
+
+
+def selection_buttons(cfg):
+    from desktop_locale import captions
+
+    labels = captions(cfg)
+    mode = cfg.get("selection_display", "text")
+    result = []
+    for action, title, symbol in SELECTION:
+        if action not in ("local-selection", "close") and not cfg.get(
+            "selection_actions", {}
+        ).get(title, title in ("复制", "粘贴")):
+            continue
+        label = labels.get(title, title)
+        result.append(
+            [
+                action,
+                symbol
+                if mode == "icon"
+                else label
+                if mode == "text"
+                else symbol + " " + label,
+            ]
+        )
+    return result
+
+
 FLAGS = {
+    "auto_window_size": ("按译文长度调整窗口", False),
+    "show_preprocessed": ("在原文区显示预处理结果", False),
+    "ocr_panel": ("识别后显示结果面板", True),
+    "ocr_close_on_blur": ("识别结果失焦时收起", False),
+    "voice_translate": ("语音识别后翻译", False),
+    "voice_polish": ("使用已配置的语音润色服务", False),
+    "online_detection": ("允许在线语言检测", False),
     "render_markdown": ("渲染 Markdown 译文", False),
     "auto_copy": ("翻译后自动复制", False),
     "remember_source": ("记住上次原文", False),
@@ -50,6 +103,11 @@ def presentation():
     cfg = translate.prefs()
     return dict(
         captions=captions(cfg),
+        accent=ACCENTS.get(cfg.get("ui_accent"), ("", 0))[1],
+        font=cfg.get("ui_font", ""),
+        scale={"small": 0.90, "large": 1.18}.get(cfg.get("ui_font_size"), 1.0),
+        auto_size=bool(cfg.get("auto_window_size")),
+        ocr_close=bool(cfg.get("ocr_close_on_blur")),
         toolbar=normalize(cfg.get("screenshotToolbar")),
         hide_source=cfg.get("hide_source", False),
         hide_languages=cfg.get("hide_languages", False),
@@ -91,6 +149,8 @@ def sections(host, page):
             ("languages", "常用语言"),
             ("appearance", "窗口与启动"),
             ("locale", "界面语言"),
+            ("selectionbar", "划词工具栏"),
+            ("typography", "字体与强调色"),
             ("toolbar", "截图工具栏"),
             ("effects", "截图与导出"),
         ]:
@@ -124,6 +184,9 @@ def sections(host, page):
         ]:
             add(label, "use:" + code, code == val)
         add("调整顺序", "open:order:" + kind)
+        if kind == "translation":
+            add("选择显示的服务", "open:visible")
+            add("语言检测服务", "open:detector")
         add("添加服务", "open:new:" + kind)
         for item in ServiceStore().list():
             add("编辑 " + item["name"], "open:edit:" + item["id"])
@@ -176,6 +239,25 @@ def sections(host, page):
             json.dumps(item.get("options", {}), ensure_ascii=False),
         )
         submit = "保存服务"
+    elif kind == "visible":
+        hidden = cfg.get("translation_hidden_services", [])
+        for title, code in choices(translate.CONFIG, "translation"):
+            add(title, "visibility:" + code, code not in hidden)
+        note = "启用按顺序尝试后，显示所选的各项结果。"
+    elif kind == "detector":
+        add(
+            "使用在线语言检测",
+            "flag:online_detection",
+            cfg.get("online_detection", False),
+        )
+        for item in ServiceStore().list():
+            if item["kind"] in ("google","bing"):
+                add(
+                    item["name"],
+                    "detector:" + item["id"],
+                    cfg.get("detector_id") == item["id"],
+                )
+        note = "仅已配置服务模式可使用联网检测。混元本地模式保持离线。"
     elif kind == "network":
         for code, label in [
             ("system", "跟随系统"),
@@ -223,6 +305,11 @@ def sections(host, page):
             "whisper_path",
             cfg.get("whisper_path", str(translate.MODELS / "ggml-tiny.bin")),
         )
+        edit("语音翻译目标", "voice_target", cfg.get("voice_target", "zh-CN"))
+        edit("润色服务地址", "voice_endpoint", cfg.get("voice_endpoint", ""))
+        edit("润色模型", "voice_model", cfg.get("voice_model", ""))
+        edit("润色 API Key · 留空保留", "voice_api_key", "", True)
+        note = "启用语音润色或翻译后，识别文本可能发送到所选服务。"
         submit = "保存录音设置"
     elif kind == "voiceout":
         from speech_service import SpeechStore
@@ -242,9 +329,17 @@ def sections(host, page):
         if not host.keys:
             note = "当前会话未提供系统快捷键服务。"
         else:
+            add("新增语言组合", "open:pair")
             for key, label in host.keys.actions.items():
                 add(label + "  " + host.keys.text(key), "open:key:" + key)
+    elif kind == "pair":
+        edit("首选目标语言代码", "primary", "zh-CN")
+        edit("备用目标语言代码", "fallback", "en")
+        note = "选择两个不同的语言代码，例如 zh-CN、en、ja。保存后可设置快捷键。"
+        submit = "创建语言组合"
     elif kind == "key":
+        if ident.startswith("language-pair/"):
+            add("删除语言组合", "confirm:droppair")
         edit(host.keys.actions[ident], "shortcut", host.keys.text(ident))
         submit = "应用快捷键"
         note = "例如 Alt+G，留空解除绑定。"
@@ -339,6 +434,33 @@ def sections(host, page):
         ]:
             edit(label, key, (effects | style | export).get(key, val))
         submit = "保存导出选项"
+    elif kind == "typography":
+        for key, (label, _) in {"preset": ("跟随主题", 0), **ACCENTS}.items():
+            add(label, "accent:" + key, cfg.get("ui_accent", "preset") == key)
+        for key, label in [("small", "小号"), ("standard", "标准"), ("large", "大号")]:
+            add(label, "fontscale:" + key, cfg.get("ui_font_size", "standard") == key)
+        edit("字体名称 · 留空使用默认字体", "ui_font", cfg.get("ui_font", ""))
+        submit = "应用字体"
+    elif kind == "selectionbar":
+        for key, label in [
+            ("icon", "仅图标"),
+            ("text", "仅文字"),
+            ("both", "图标与文字"),
+        ]:
+            add(label, "display:" + key, cfg.get("selection_display", "text") == key)
+        add("纵向排列", "vertical", cfg.get("selection_vertical", False))
+        add("双击选词触发", "double", cfg.get("selection_double", True))
+        for key, name, _ in SELECTION[1:-1]:
+            add(
+                name,
+                "assist:" + key,
+                cfg.get("selection_actions", {}).get(name, name in ("复制", "粘贴")),
+            )
+        add("应用范围", "open:selectionfilter")
+        edit("水平偏移", "dx", cfg.get("selection_dx", 12))
+        edit("垂直偏移", "dy", cfg.get("selection_dy", 12))
+        note = "位置偏移适用于 KDE Wayland。双击过滤需桌面提供点击事件。"
+        submit = "保存偏移"
     elif kind == "locale":
         from desktop_locale import LOCALES
 
@@ -506,6 +628,20 @@ def change(host, page, cmd, f):
             "正在准备离线词典…",
         )
         return
+    elif action == "visibility":
+        hidden = set(cfg.get("translation_hidden_services", []))
+        hidden.symmetric_difference_update([key])
+        save(translation_hidden_services=sorted(hidden))
+    elif action == "detector":
+        ServiceStore().load(key)
+        save(detector_id=key)
+    elif action == "droppair" and ident.startswith("language-pair/"):
+        pair = ident.split("/")[1:]
+        host.keys.remove(ident)
+        save(
+            language_pairs=[row for row in cfg.get("language_pairs", []) if row != pair]
+        )
+        page = "keys"
     elif action == "trigger" and key in ("hold", "toggle"):
         save(voice_trigger=key)
     elif action == "delivery" and key in ("preview", "copy", "paste"):
@@ -556,6 +692,23 @@ def change(host, page, cmd, f):
             if key in valid:
                 current = cfg.get(group, {})
                 save(**{group: current | {key: not current.get(key, False)}})
+    elif action == "accent" and key in [*ACCENTS, "preset"]:
+        save(ui_accent=key)
+    elif action == "fontscale" and key in ("small", "standard", "large"):
+        save(ui_font_size=key)
+    elif action == "display" and key in ("icon", "text", "both"):
+        save(selection_display=key)
+    elif action == "vertical":
+        save(selection_vertical=not cfg.get("selection_vertical", False))
+    elif action == "double":
+        save(selection_double=not cfg.get("selection_double", True))
+    elif action == "assist":
+        name = next(name for item, name, _ in SELECTION[1:-1] if item == key)
+        selected = cfg.get("selection_actions", {})
+        save(
+            selection_actions=selected
+            | {name: not selected.get(name, name in ("复制", "粘贴"))}
+        )
     elif action == "locale":
         from desktop_locale import LOCALES
 
@@ -733,8 +886,15 @@ def change(host, page, cmd, f):
         if result.returncode:
             raise ValueError(result.stderr.strip()[-240:])
         msg = result.stdout.strip()
-    elif action == "submit":
-        if kind == "effects":
+    elif action in ("submit", "check"):
+        if kind == "typography":
+            save(ui_font=f["ui_font"].strip()[:100])
+        elif kind == "selectionbar":
+            save(
+                selection_dx=max(-1024, min(1024, int(f["dx"]))),
+                selection_dy=max(-1024, min(1024, int(f["dy"]))),
+            )
+        elif kind == "effects":
             import re
 
             if f["format"] not in ("png", "jpg", "jpeg", "webp"):
@@ -795,6 +955,29 @@ def change(host, page, cmd, f):
                 token=f["token"] or item["token"],
                 options=options,
             )
+            if action == "check":
+                from services_ui import validate
+                import sys
+
+                validate(item)
+                payload = json.dumps(
+                    dict(config=item, purpose=item.get("purpose", "translation"))
+                )
+                host.start(
+                    lambda: dict(
+                        status=host.run(
+                            [
+                                sys.executable,
+                                Path(__file__).with_name("services_ui.py"),
+                                "--check",
+                            ],
+                            payload,
+                            timeout=50,
+                        )
+                    ),
+                    "正在测试服务…",
+                )
+                return
             store.put(item)
             page = item.get("purpose", "translation")
         elif kind == "pluginsettings":
@@ -830,6 +1013,15 @@ def change(host, page, cmd, f):
             save(proxy_url=f["proxy_url"])
         elif kind == "voice":
             save(
+                voice_target=f.get("voice_target", "zh-CN"),
+                voice_endpoint=f.get("voice_endpoint", ""),
+                voice_model=f.get("voice_model", ""),
+                voice_api_key=f.get("voice_api_key", "")
+                or (
+                    cfg.get("voice_api_key", "")
+                    if f.get("voice_endpoint", "") == cfg.get("voice_endpoint", "")
+                    else ""
+                ),
                 microphone=f.get("microphone", ""),
                 voice_language=f.get("voice_language", "auto") or "auto",
                 seconds=max(1, min(60, int(f["seconds"]))),
@@ -837,9 +1029,24 @@ def change(host, page, cmd, f):
             )
         elif kind == "ocrlang":
             save(ocr_language=f["ocr_language"], paddle_language=f["paddle_language"])
+        elif kind == "pair":
+            from profile_options import bindings, action_name
+
+            pair = [f["primary"].strip(), f["fallback"].strip()]
+            code = action_name(*pair)
+            labels = bindings({"language_pairs": [pair]})
+            if code not in labels:
+                raise ValueError("请填写两个不同的有效语言代码")
+            host.keys.register(code, labels[code])
+            pairs = cfg.get("language_pairs", [])
+            if pair not in pairs:
+                save(language_pairs=pairs + [pair])
+            page = "key:" + code
         elif kind == "key":
             host.keys.bind(ident, f["shortcut"])
             page = "keys"
         elif kind == "retention":
             host.store.set_enabled(host.store.enabled(), int(f["limit"]))
+    if kind in ("typography", "general"):
+        host.send(**presentation())
     host.send(**sections(host, page), status=msg)

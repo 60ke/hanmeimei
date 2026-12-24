@@ -1,6 +1,19 @@
 # 韩梅梅 · GPUI 桌面版
 
-本地测试构建，已在 Linux x86_64 的 KDE Wayland 和虚拟 X11 显示环境运行。主窗、设置、历史、生词本、划词工具条、截图编辑器和贴图使用 Rust GPUI。Python 负责数据、系统集成和服务调度，Node.js 运行混元推理。GPUI 启动路径无需 PyQt。源码仍保留原版入口，方便切回。
+已在 Linux x86_64 的 KDE Wayland 和虚拟 X11 显示环境运行。主窗、设置、历史、生词本、划词工具条、截图编辑器和贴图使用 Rust GPUI。Python 负责数据、系统集成和服务调度，Node.js 运行混元推理。GPUI 启动路径无需 PyQt。源码仍保留原版入口，方便切回。
+
+## 下载与启动
+
+在 [GitHub Actions](https://github.com/60ke/hanmeimei/actions/workflows/gpui.yml) 中打开一次成功的构建，下载对应平台的 Artifacts。先解压 GitHub 的外层 ZIP，再解压其中的安装包。每个压缩包旁都带有 SHA-256 校验文件。保留整个解压目录。
+
+| 平台 | 产物 | 启动入口 |
+| --- | --- | --- |
+| Linux x86_64 | hanmeimei-Linux-X64.tar.gz | ./hanmeimei-gpui |
+| Windows x64 | hanmeimei-Windows-X64.zip | hanmeimei.cmd |
+| macOS Intel | hanmeimei-macOS-X64.tar.gz | hanmeimei.command |
+| macOS Apple 芯片 | hanmeimei-macOS-ARM64.tar.gz | hanmeimei.command |
+
+Windows 和 macOS 的 CI 包含 Python 3.12 与桌面依赖。Linux 使用系统 Python 和 GI。可选的模型、第三方程序和本地助手需单独准备。这些构建没有开发者证书签名或 Apple 公证。安装前请核对来源和校验值。
 
 ## 在 Linux 打开
 
@@ -10,6 +23,12 @@
 4. 「工具 → 连续滚动截图」会采集当前桌面的预览。框选可滚动的内容，避开固定栏。窗口收起后在原窗口缓慢滚动，每次保留大部分重叠。停约 3 秒自动完成，最长采集 45 秒。也可使用「拼接滚动截图」导入多张等大截图。
 
 两版沿用原有的 manggo-replica 配置和历史数据库。首次使用前建议从原版备份。恢复备份会改变当前配置，确认后会先保存快照。退出 GPUI 后仍可运行原版。删除解压目录前，可移除用户应用目录中的 hanmeimei-gpui.desktop。
+
+## 从旧版切换
+
+在「设置 → 高级设置」中调整窗口位置、托盘单击操作、服务顺序、语言组合快捷键、字体、强调色、划词工具栏、截图工具栏和图片导出。按键模式默认 Ctrl + Enter，可切换到 Enter 翻译。编辑服务时，测试连接会发送固定样例到填写的地址，不会保存表单。更换地址需要重新填写密钥。
+
+选择「仅图标」「仅文字」或「图标与文字」后，下次划词会使用新样式。部分应用不提供选区或可编辑目标。macOS 和 Windows 通过系统复制快捷键读取选区，会改变剪贴板内容。不能安全替换时会保留译文供手动粘贴。KDE 的窗口位置遵循显示器可用区域。
 
 ## 混元模型与 Chrome 共用
 
@@ -23,7 +42,11 @@
 
 - Linux 使用系统 Python 3、PyGObject、Pillow、packaging、websockets、D-Bus、图形驱动和中文字体。KDE 快捷键与 Wayland 选区依赖桌面组件。截图使用 Spectacle，X11 选区使用 xsel。PDF 需要 pdftotext。OCR 需要已有 Paddle 环境或安装 Tesseract 与相应语言包。语音输入使用 PipeWire 的 pw-record，支持按住录音和再次按键停止。语音、条码、插件和离线服务仍需各自运行组件。插件隔离依赖 Linux 的 bubblewrap。
 - 本地测试覆盖真实混元双向翻译、OCR、原图覆盖、图片编辑、托盘、主题、历史、生词、备份和服务配置。滚动拼接用可重复的模拟帧校验。未在个人云端账号、真实麦克风及所有多屏组合上验证。无法确认编辑目标时，替换操作会退回复制。划词工具条和部分高级设置与旧版的交互有差异。
-- Windows 和 macOS 提供源码适配与构建工作流，尚未通过对应系统的实机验收。安装 desktop/requirements.txt 所列依赖后用 hanmeimei.cmd 或 hanmeimei.command 启动。截图、辅助功能和输入监听需要系统授权。两端默认使用系统朗读，OCR 需安装可在 PATH 找到的 Tesseract 及中英文语言包。旧版 KDE 专用操作与 Linux 插件沙箱仅在 Linux 支持。
+- Windows 和 macOS 还需要交互式桌面验收。直接运行源码时先安装 desktop/requirements.txt 所列依赖。截图、辅助功能和输入监听需要系统授权。两端默认使用系统朗读，OCR 需安装可在 PATH 找到的 Tesseract 及中英文语言包。旧版 KDE 专用操作与 Linux 插件沙箱仅在 Linux 支持。
+
+## 持续集成
+
+主分支推送、GPUI 功能分支推送、面向主分支的合并请求、v 开头的标签和手动触发都会运行 GPUI 工作流。各平台使用 Cargo.lock 构建 release 版本。Linux、Windows 和 macOS Intel 会运行 Rust 测试、解压包、再次运行服务与迁移测试，并启动可执行文件自检。Apple 芯片版在 Intel Mac 上交叉编译，使用 ARM64 Python 与专用依赖，检查二进制架构。服务测试运行在构建机上，不能代替 Apple 芯片的图形界面实测。工作流上传构建产物，保留原 Linux 稳定版发布流程。
 
 ## 从源码构建和检查
 
@@ -34,6 +57,7 @@ sh native/build.sh
 cargo build --locked --manifest-path desktop/Cargo.toml
 cargo test --locked --manifest-path desktop/Cargo.toml
 /usr/bin/python3 tests/native_host.py
+/usr/bin/python3 tests/native_migration.py
 /usr/bin/python3 tests/native_scroll.py
 /usr/bin/python3 tests/native_voice.py
 tmp=$(mktemp -d)

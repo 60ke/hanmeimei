@@ -53,6 +53,28 @@ with tempfile.TemporaryDirectory() as tmp:
     host.file("saveimage", [root / "export.webp"])
     with Image.open(root / "export.webp") as im:
         assert im.format == "WEBP"
+    from backup_tools import public_options
+    from desktop_position import placement
+
+    for page, cmd in [
+        ("selectionbar", "assist:speak"),
+        ("selectionbar", "vertical"),
+        ("selectionbar", "display:both"),
+        ("typography", "accent:green"),
+        ("typography", "fontscale:large"),
+        ("placement", "position:selection_position/cursor"),
+    ]:
+        p.change(host, page, cmd, {})
+    p.change(host, "selectionbar", "submit", dict(dx="-24", dy="32"))
+    assert "speak" in dict(p.selection_buttons(tr.prefs()))
+    assert p.presentation()["accent"] == 0x008236 and p.presentation()["scale"] > 1
+    assert "p.x+(-24)" in placement("cursor", tr.prefs())
+    assert public_options(tr.prefs())["selection_actions"]["朗读"]
+    assert not public_options(
+        {"voice_api_key": "synthetic", "voice_endpoint": "https://example.invalid"}
+    )
+    assert p.sections(host, "selectionbar")["buttons"]
+    assert p.sections(host, "typography")["buttons"]
     host.quit()
 print(
     "PASS language switching, window settings, tool layout, original and translation, PNG/JPEG/WebP"

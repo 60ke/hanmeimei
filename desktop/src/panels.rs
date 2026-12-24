@@ -59,7 +59,7 @@ impl Desktop {
             return;
         }
         let mut fields = serde_json::Map::new();
-        if cmd == "submit" {
+        if matches!(cmd, "submit" | "check") {
             for (_, key, input) in &self.panel.fields {
                 fields.insert(key.clone(), json!(input.read(c).value().to_string()));
             }
@@ -106,6 +106,11 @@ impl Desktop {
         let t = &self.themes[self.active];
         let p = &self.panel;
         let title = match p.id.split(':').next().unwrap_or_default() {
+            "typography" => "字体与强调色",
+            "selectionbar" => "划词工具栏",
+            "visible" => "翻译结果显示",
+            "pair" => "语言组合",
+            "detector" => "语言检测服务",
             "placement" => "窗口位置",
             "trayclick" => "托盘单击操作",
             "locale" => "界面语言",
@@ -224,7 +229,10 @@ impl Desktop {
             );
         }
         if !p.submit.is_empty() {
-            body = body.child(row().child(b("panel:submit", &p.submit, true, c)))
+            body = body.child(row().child(b("panel:submit", &p.submit, true, c)).when(
+                p.id.starts_with("create:") || p.id.starts_with("edit:"),
+                |d| d.child(b("panel:check", "测试连接", false, c)),
+            ))
         }
         if !p.confirm.is_empty() {
             let name = p

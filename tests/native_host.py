@@ -32,6 +32,16 @@ def call(**r):
 
 for section in [
     "advanced",
+    "visible",
+    "detector",
+    "pair",
+    "typography",
+    "selectionbar",
+    "effects",
+    "placement",
+    "trayclick",
+    "locale",
+    "toolbar",
     "appearance",
     "wordbooks",
     "anki",
@@ -72,6 +82,33 @@ fields = dict(
     token="test-only",
     options="{}",
 )
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+
+
+class MockTranslation(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.server.auth = self.headers.get("Authorization")
+        self.rfile.read(int(self.headers["Content-Length"]))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(
+            json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
+        )
+
+    def log_message(self, *args):
+        pass
+
+
+with HTTPServer(("127.0.0.1", 0), MockTranslation) as service:
+    Thread(target=service.serve_forever, daemon=True).start()
+    trial = fields | dict(endpoint=f"http://127.0.0.1:{service.server_port}/v1")
+    checked = call(
+        action="change", panel="create:translation:openai", cmd="check", fields=trial
+    )
+    assert "连接成功" in checked["status"] and service.auth == "Bearer test-only"
+    assert not prefs.ServiceStore().list()
+    service.shutdown()
 call(action="change", panel="create:translation:openai", cmd="submit", fields=fields)
 store = prefs.ServiceStore()
 key = store.list()[0]["id"]

@@ -76,7 +76,12 @@ class Host:
             if not binary:
                 raise RuntimeError("请在 desktop 构建 GPUI 二进制")
             p = self.view = subprocess.Popen(
-                [binary] + (["--pin"] if tr.prefs().get("gpui_pin") else []),
+                [binary]
+                + (
+                    ["--pin"]
+                    if tr.prefs().get("gpui_pin", tr.prefs().get("pinned", False))
+                    else []
+                ),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 text=True,
@@ -329,6 +334,14 @@ class Host:
         engine = r.get("engine", cfg.get("gpui_engine", "hy"))
         kind = r.get("kind", "input-translation")
         additional = []
+        alternate = cfg.get("secondary_target")
+        if (
+            target == cfg.get("target")
+            and (source if source != "auto" else infer(text)) == target
+            and alternate
+            and alternate != "auto"
+        ):
+            target = alternate
         if engine == "hy":
             if source == "auto":
                 source = infer(text)
@@ -424,8 +437,16 @@ class Host:
             "copy_result_mode", "translated" if cfg.get("auto_copy") else "off"
         )
         copied = {"original": text, "translated": value, "both": text + "\n" + value}
+        if cfg.get("show_preprocessed"):
+            event["processed"] = preprocess(text, cfg)
         if mode in copied:
             event["clipboard"] = copied[mode]
+            if cfg.get("notify_auto_copy") and sys.platform == "linux":
+                with suppress(OSError):
+                    subprocess.Popen(
+                        ["notify-send", "韩梅梅", "已复制翻译结果"],
+                        stderr=subprocess.DEVNULL,
+                    )
         return event
 
     def speak(self, text):

@@ -62,12 +62,18 @@ struct Presentation {
     hide_languages: bool,
     close_blur: bool,
     enter_submit: bool,
+    auto_size: bool,
+    ocr_close: bool,
+    accent: u32,
+    font: String,
+    scale: f32,
     captions: std::collections::HashMap<String, String>,
     toolbar: std::collections::HashMap<String, Vec<String>>,
 }
 struct Desktop {
     preferences: Presentation,
     compact: bool,
+    ocr: bool,
     show_more: bool,
     layer: String,
     annotation: Entity<InputState>,
@@ -134,8 +140,11 @@ impl Desktop {
             if !w.is_window_active() && this.section.is_empty() {
                 send(json!({"action":"remember"}));
             }
-            if this.preferences.close_blur
-                && this.section.is_empty()
+            if (if this.ocr {
+                this.preferences.ocr_close
+            } else {
+                this.preferences.close_blur
+            }) && this.section.is_empty()
                 && !this.busy
                 && !this.compact
                 && !w.is_window_active()
@@ -147,6 +156,7 @@ impl Desktop {
         Self {
             preferences: Default::default(),
             compact: false,
+            ocr: false,
             show_more: false,
             layer: String::new(),
             annotation: cx
@@ -214,6 +224,15 @@ impl Desktop {
         if v["captions"].is_object() {
             if let Ok(p) = serde_json::from_value(v.clone()) {
                 self.preferences = p;
+                w.set_rem_size(px(16. * self.preferences.scale.clamp(0.85, 1.25)));
+                self.themes = themes();
+                if self.preferences.accent > 0 {
+                    for theme in &mut self.themes {
+                        if theme.id != "focus" {
+                            theme.accent = self.preferences.accent;
+                        }
+                    }
+                }
             }
             let tip = self.tr(if self.preferences.enter_submit {
                 "按 Enter 翻译，Shift + Enter 换行"
@@ -221,6 +240,9 @@ impl Desktop {
                 "输入或粘贴文字，Ctrl + Enter 翻译"
             });
             self.input.update(cx, |i, c| i.set_placeholder(tip, w, c));
+        }
+        if v["input"].is_string() || v["activate"] == true || v["draft"].is_string() {
+            self.ocr = v["ocr"] == true;
         }
         if v["activate"] == true || v["draft"].is_string() {
             self.compact = false;
@@ -338,7 +360,23 @@ impl Desktop {
             self.markdown = v["markdown"] == true;
 
             self.original = v["original"].as_str().unwrap_or_default().into();
+            self.ocr = false;
+            if let Some(text) = v["processed"].as_str() {
+                self.input
+                    .update(cx, |i, c| i.set_value(text.to_owned(), w, c));
+            }
             self.result = result.into();
+            if self.preferences.auto_size {
+                let lines = self
+                    .original
+                    .lines()
+                    .chain(result.lines())
+                    .map(|text| 1 + text.chars().count() / 45)
+                    .sum::<usize>()
+                    .min(14);
+                let height = (514. + lines as f32 * 22.).clamp(560., 820.);
+                w.resize(size(w.viewport_size().width, px(height)));
+            }
             self.status = "翻译完成".into();
         }
         if v["activate"] == true || v["input"].is_string() {
@@ -847,7 +885,10 @@ impl Render for Desktop {
             .size_full()
             .bg(rgb(t.page))
             .text_color(rgb(t.ink))
-            .text_size(px(15.))
+            .when(!self.preferences.font.is_empty(), |d| {
+                d.font_family(self.preferences.font.clone())
+            })
+            .text_size(px(15. * self.preferences.scale.clamp(0.85, 1.25)))
             .p_4()
             .capture_action(cx.listener(|s, _: &TranslateNow, w, c| {
                 c.stop_propagation();

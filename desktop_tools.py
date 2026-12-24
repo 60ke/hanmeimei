@@ -48,6 +48,8 @@ def selected():
 
 
 def perform(host, key, stop=None):
+    if key == "copy-selection":
+        return dict(clipboard=selected(), status="已复制原文")
     if key == "scroll":
         time.sleep(0.4)
         path = Path(host.temp.name) / f"screen-{time.time_ns()}.png"
@@ -212,7 +214,11 @@ def perform(host, key, stop=None):
         return dict(draft=text, status="识别完成")
     text = host.ocr(path)
     if key in ("ocr", "ocr-copy"):
-        event = dict(draft=text, status="识别完成")
+        event = (
+            dict(draft=text, status="识别完成", ocr=True)
+            if cfg.get("ocr_panel", True)
+            else dict(status="识别结果已保存到历史")
+        )
         if key == "ocr-copy" or cfg.get("ocr_auto_copy"):
             event["clipboard"] = text
         return event

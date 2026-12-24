@@ -13,6 +13,9 @@ class Shortcuts:
             "toggle-hotkeys": "开关全部快捷键",
             "toggle-selection": "开关划词助手",
         }
+        from profile_options import bindings
+
+        self.actions.update(bindings(tr.prefs()))
         self.keys = tr.prefs().get(
             "portable_keys",
             dict(
@@ -25,6 +28,13 @@ class Shortcuts:
         )
         self.listener = None
         self.set_active(tr.prefs().get("shortcuts_enabled", True))
+
+    def register(self, key, label):
+        self.actions[key] = label
+
+    def remove(self, key):
+        self.bind(key, "")
+        self.actions.pop(key, None)
 
     def text(self, key):
         return self.keys.get(key, "")
@@ -81,15 +91,29 @@ def portable_selection(adapter):
     from pynput.mouse import Listener, Button
 
     origin = None
+    last = None
 
     def click(x, y, button, pressed):
-        nonlocal origin
+        nonlocal origin, last
         if button != Button.left:
             return
         if pressed:
             origin = (x, y)
         elif origin and abs(x - origin[0]) + abs(y - origin[1]) >= 10:
             adapter.show_selection()
+            last = None
+        else:
+            now = time.monotonic()
+            if (
+                last
+                and now - last[0] < 0.42
+                and abs(x - last[1]) + abs(y - last[2]) < 6
+                and tr.prefs().get("selection_double", True)
+            ):
+                adapter.show_selection()
+                last = None
+            else:
+                last = (now, x, y)
 
     listener = Listener(on_click=click)
     listener.start()

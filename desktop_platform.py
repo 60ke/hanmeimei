@@ -165,8 +165,17 @@ class Platform:
                 return
         if self.popup and self.popup.poll() is None:
             self.popup.terminate()
+        import json
+        from desktop_preferences import selection_buttons
+
+        opts = json.dumps(
+            {
+                "vertical": bool(cfg.get("selection_vertical")),
+                "buttons": selection_buttons(cfg),
+            }
+        )
         child = self.popup = subprocess.Popen(
-            [os.environ["HANMEIMEI_BIN"], "--selection"],
+            [os.environ["HANMEIMEI_BIN"], "--selection", opts],
             stdout=subprocess.PIPE,
             text=True,
         )
@@ -178,7 +187,17 @@ class Platform:
         def listen(child):
             try:
                 name = child.communicate(timeout=6)[0].strip()
-                if name in ("speak", "local-selection", "translate-copy", "replace"):
+                if name == "copy-selection":
+                    self.host.start(
+                        lambda: self.host.perform("copy-selection"), "正在复制"
+                    )
+                elif name in (
+                    "speak",
+                    "local-selection",
+                    "translate-copy",
+                    "replace",
+                    "paste",
+                ):
                     self.action(name)
             except subprocess.TimeoutExpired:
                 child.kill()
@@ -281,9 +300,9 @@ def linux(host):
             "toggle-selection": "启用/禁用划词助手",
             **tr.ACTIONS,
         }
-        for pair in cfg.get("language_pairs", []):
-            if isinstance(pair, list) and len(pair) == 2:
-                actions["language-pair/" + pair[0] + "/" + pair[1]] = "切换语言"
+        from profile_options import bindings
+
+        actions.update(bindings(cfg))
         host.keys = Hotkeys(actions, adapter.action)
         host.keys.released = adapter.release
         host.keys.initialize_defaults()

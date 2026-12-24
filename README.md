@@ -4,7 +4,7 @@
 
 韩梅梅是一款面向 Linux 桌面的翻译与划词工具。你可以选中一段文字直接翻译，在截图上识别文字并生成译图，或把查过的词加入可跨设备同步的生词本。应用也将截图处理和插件开发开放成命令行与 MCP 工具，供 AI Agent 调用。
 
-**[GPUI 桌面版与安装说明](desktop/README.md)** · 在项目根目录执行 `./hanmeimei-gpui`，新界面与 Chrome 扩展可共用同一份混元模型。请先退出旧版。
+**[GPUI 桌面版与安装说明](desktop/README.md) · [下载 Linux、Windows 和 macOS 构建](https://github.com/60ke/hanmeimei/actions/workflows/gpui.yml)** · 在项目根目录执行 `./hanmeimei-gpui`，新界面与 Chrome 扩展可共用同一份混元模型。请先退出旧版。
 
 原有稳定版使用 **Python、PyQt6 和 KDE Plasma / Wayland**。以下启动和验证步骤面向 Kubuntu。桌面快捷键、选区截图和插件隔离依赖 Linux 组件。macOS、Windows 和 Flutter 版本尚未发布。
 

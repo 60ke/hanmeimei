@@ -10,7 +10,10 @@ def placement(mode, cfg):
     else:
         point = "workspace.cursorPos"
     if mode == "cursor":
-        x, y = "p.x+12", "p.y+12"
+        x, y = (
+            "p.x+(" + str(int(cfg.get("selection_dx", 12))) + ")",
+            "p.y+(" + str(int(cfg.get("selection_dy", 12))) + ")",
+        )
     elif mode == "remember-last" and len(saved) == 2:
         x, y = "p.x", "p.y"
     else:
