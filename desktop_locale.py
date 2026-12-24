@@ -311,6 +311,14 @@ def current_language(cfg):
 
 
 EN.update({"历史":"History","生词本":"Vocabulary","主题":"Themes","工具":"Tools","自动中英":"Auto EN/ZH","已配置服务":"Configured services","混元翻译 · 本地":"Hy-MT · Local","高级设置":"Advanced settings","翻译并复制":"Translate and copy","粘贴翻译":"Paste & translate","合并换行":"Join lines","返回翻译":"Back to translation","清空":"Clear","收藏":"Save","发送":"Send","朗读":"Speak","复制":"Copy","自动检测":"Auto-detect","图片翻译":"Image translation","截图翻译":"Screen translation","翻译完成":"Translated","翻译中…":"Translating…","划词助手 · 开":"Selection · On","划词助手 · 关":"Selection · Off","界面语言":"Language","翻译与输入":"Translation & input","阅读与扩展":"Reading & extensions","数据与设备":"Data & devices","账号与偏好":"Accounts & preferences","窗口与启动":"Window & startup","文本与行为":"Text & behavior","全局快捷键":"Shortcuts","原图":"Original","译图":"Translated","截图工具栏":"Screenshot toolbar","显示原文":"Show source","恢复默认":"Reset","翻译 ↵":"Translate ↵","翻译":"Translate","文本翻译":"Text translation","取消":"Cancel","译文":"Translation"})
+EN.update({
+    "设置": "Settings", "微软翻译": "Microsoft Translator", "Google 翻译": "Google Translate",
+    "默认翻译服务": "Default translator", "网络代理": "Proxy", "跟随系统": "System",
+    "手动代理": "Manual proxy", "代理地址": "Proxy URL", "保存地址": "Save URL",
+    "结束录音": "Stop recording", "界面主题": "Theme", "自定义翻译服务": "Custom services",
+    "在线翻译会将原文发送至所选服务。网络连接可在代理设置中调整。": "Online translation sends your text to the selected provider. Use Proxy to adjust the connection.",
+    "微软和 Google 翻译共用此设置。先输入代理地址，再点「手动代理」启用，例如 http://127.0.0.1:7890。": "Microsoft and Google use this proxy. Enter a URL such as http://127.0.0.1:7890 and choose Manual proxy.",
+})
 def captions(cfg):
     lang=current_language(cfg) if "ui_language" in cfg else "zh"
     if lang=="zh":

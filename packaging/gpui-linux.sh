@@ -27,12 +27,13 @@ chmod 755 "$root/usr/bin/$id"
 cat >"$root/usr/share/applications/$id.desktop" <<'ENTRY'
 [Desktop Entry]
 Type=Application
-Name=Hanmeimei GPUI
-Name[zh_CN]=韩梅梅 GPUI
+Name=韩梅梅
+Name[zh_CN]=韩梅梅
 Comment=Translate text and screenshots
 Comment[zh_CN]=文本翻译、划词与截图识别
 Exec=hanmeimei-gpui
 Icon=hanmeimei-gpui
+StartupWMClass=hanmeimei-gpui
 Terminal=false
 Categories=Utility;
 ENTRY
@@ -45,9 +46,9 @@ Architecture: amd64
 Maintainer: 60ke <10956315+60ke@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: libc6 (>= 2.39), libgcc-s1, libstdc++6, libxcb1, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libvulkan1, libfontconfig1, python3 (>= 3.10), python3-gi, python3-pil, python3-packaging, python3-websockets
-Recommends: wl-clipboard, xclip, gir1.2-atspi-2.0
-Description: Hanmeimei GPUI desktop translator and screenshot tools
+Depends: libc6 (>= 2.39), libgcc-s1, libstdc++6, libxcb1, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libvulkan1, libfontconfig1, python3 (>= 3.10), python3-gi, python3-pil, python3-packaging, python3-websockets, tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-chi-sim
+Recommends: wl-clipboard, xclip, gir1.2-atspi-2.0, kde-spectacle | gnome-screenshot
+Description: Hanmeimei desktop translator and screenshot tools
 CONTROL
 deb="$out/${id}_${version}_amd64.deb"
 dpkg-deb -Zxz --root-owner-group --build "$root" "$deb"
@@ -57,13 +58,13 @@ cat >"$tmp/desktop.spec" <<'SPEC'
 Name: hanmeimei-gpui
 Version: %{pkgver}
 Release: 1
-Summary: Hanmeimei GPUI desktop translator and screenshot tools
+Summary: Hanmeimei desktop translator and screenshot tools
 License: GPL-3.0-only
 URL: https://github.com/60ke/hanmeimei
 BuildArch: x86_64
 AutoReqProv: no
 Requires: glibc >= 2.39, libgcc, libstdc++, libxcb, wayland-libs, libxkbcommon, libxkbcommon-x11, vulkan-loader, fontconfig
-Requires: python3 >= 3.10, python3-gobject-base, python3-pillow, python3-packaging, python3-websockets
+Requires: python3 >= 3.10, python3-gobject-base, python3-pillow, python3-packaging, python3-websockets, tesseract, tesseract-langpack-eng, tesseract-langpack-chi_sim
 %description
 Translate text and screenshots with Hanmeimei's GPUI desktop application.
 %install

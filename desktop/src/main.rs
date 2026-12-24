@@ -1,6 +1,7 @@
 mod editor;
 mod icons;
 mod panels;
+mod preferences;
 mod selection;
 use gpui::{Context, Window, prelude::*, *};
 use serde::Deserialize;
@@ -28,6 +29,12 @@ struct Theme {
 fn color<'de, D: serde::Deserializer<'de>>(d: D) -> Result<u32, D::Error> {
     u32::from_str_radix(&String::deserialize(d)?, 16).map_err(serde::de::Error::custom)
 }
+const ENGINES: [(&str, &str); 4] = [
+    ("microsoft", "微软翻译"),
+    ("google", "Google 翻译"),
+    ("hy", "混元翻译 · 本地"),
+    ("configured", "已配置服务"),
+];
 fn themes() -> Vec<Theme> {
     serde_json::from_str(include_str!("../themes.json")).expect("bundled themes")
 }
@@ -91,7 +98,7 @@ struct Desktop {
     confirm_id: Option<i64>,
     themes: Vec<Theme>,
     active: usize,
-    logo: Arc<Image>,
+
     input: Entity<InputState>,
     additional: Vec<(String, String)>,
     markdown: bool,
@@ -103,7 +110,8 @@ struct Desktop {
     busy: bool,
     source: String,
     target: String,
-    hy: bool,
+    engine: String,
+    recording: bool,
     selection: bool,
     menu: String,
     section: String,
@@ -113,7 +121,7 @@ struct Desktop {
     shortcuts: bool,
     model: String,
     location: String,
-    actions: Vec<(String, String)>,
+
     languages: Vec<(String, String)>,
 }
 impl Desktop {
@@ -177,10 +185,6 @@ impl Desktop {
             confirm_id: None,
             themes: themes(),
             active: 0,
-            logo: Arc::new(Image::from_bytes(
-                ImageFormat::Png,
-                include_bytes!("../../assets/hanmeimei/theme-icon.png").to_vec(),
-            )),
             input,
             additional: vec![],
             markdown: false,
@@ -192,7 +196,8 @@ impl Desktop {
             busy: false,
             source: "auto".into(),
             target: "auto".into(),
-            hy: true,
+            engine: "microsoft".into(),
+            recording: false,
             selection: false,
             menu: String::new(),
             section: String::new(),
@@ -202,7 +207,7 @@ impl Desktop {
             shortcuts: true,
             model: String::new(),
             location: String::new(),
-            actions: vec![],
+
             languages: vec![],
         }
     }
@@ -337,7 +342,11 @@ impl Desktop {
             self.more = v["more"] == true;
             self.page = v["page"].as_u64().unwrap_or(0) as usize;
         }
+        if let Some(on) = v["recording"].as_bool() {
+            self.recording = on;
+        }
         if v["done"] == true {
+            self.recording = false;
             self.busy = false
         }
         if let Some(id) = v["theme"].as_str() {
@@ -345,16 +354,13 @@ impl Desktop {
             self.status = "Ctrl + Enter 翻译".into();
         }
         if let Some(s) = v["engine"].as_str() {
-            self.hy = s == "hy"
+            self.engine = s.into()
         }
         if let Some(s) = v["target"].as_str() {
             self.target = s.into()
         }
         if let Some(b) = v["selection"].as_bool() {
             self.selection = b
-        }
-        if let Ok(items) = serde_json::from_value(v["actions"].clone()) {
-            self.actions = items
         }
         if let Ok(items) = serde_json::from_value(v["languages"].clone()) {
             self.languages = items
@@ -445,7 +451,7 @@ impl Desktop {
         self.compact = kind != "input-translation";
         self.status = "翻译中…".into();
         send(
-            json!({"action":"translate","kind":kind,"text":text,"engine":if self.hy{"hy"}else{"configured"},"source":self.source,"target":self.target}),
+            json!({"action":"translate","kind":kind,"text":text,"engine":self.engine,"source":self.source,"target":self.target}),
         )
     }
     fn click(&mut self, key: &str, w: &mut Window, cx: &mut Context<Self>) {
@@ -498,7 +504,8 @@ impl Desktop {
                     self.panel_btn(i, cx)
                 }
             }
-            "settings" => self.panel_command("open:advanced", cx),
+            "mic" if self.recording || !self.busy => send(json!({"action":"dictate"})),
+            "section" if value == "settings" => self.panel_command("open:advanced", cx),
             "image" if !self.busy => self.pick("image", cx),
             "search" | "page" | "delete" => {
                 if action == "delete" {
@@ -545,7 +552,7 @@ impl Desktop {
                 send(json!({"action":"target","value":value}))
             }
             "engine" => {
-                self.hy = value == "hy";
+                self.engine = value.into();
                 send(json!({"action":"engine","value":value}))
             }
             "translate" => self.translate("input-translation", cx),
@@ -597,7 +604,7 @@ impl Desktop {
                 .into();
                 send(json!({"action":action}))
             }
-            "tool" => {
+            "tool" if !self.busy => {
                 if matches!(
                     value,
                     "shot"
@@ -623,9 +630,7 @@ impl Desktop {
                 self.records.clear();
                 self.more = false;
                 self.page = 0;
-                if value == "settings" {
-                    send(json!({"action":"model"}))
-                } else if !value.is_empty() {
+                if !value.is_empty() {
                     send(json!({"action":"records","value":value,"page":0}))
                 }
             }
@@ -706,7 +711,6 @@ impl Render for Desktop {
             return self.render_panel(cx);
         }
         if !self.section.is_empty() {
-            let settings = self.section == "settings";
             let title = match self.section.as_str() {
                 "book" => "生词本",
                 "history" => "历史记录",
@@ -721,93 +725,10 @@ impl Render for Desktop {
                     row()
                         .justify_between()
                         .child(b("section:", "‹ 返回翻译", false, cx))
-                        .child(
-                            div()
-                                .text_lg()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .child(title),
-                        )
-                        .child(b(
-                            if settings {
-                                "settings"
-                            } else {
-                                "panel:open:backup"
-                            },
-                            if settings {
-                                "高级设置"
-                            } else {
-                                "导入与备份"
-                            },
-                            false,
-                            cx,
-                        )),
+                        .child(div().text_lg().font_weight(FontWeight::NORMAL).child(title))
+                        .child(b("panel:open:backup", "导入与备份", false, cx)),
                 );
-            if settings {
-                content = content
-                    .child(
-                        col()
-                            .p_4()
-                            .rounded(px(t.radius))
-                            .bg(rgb(t.card))
-                            .child("界面主题")
-                            .child(row().flex_wrap().children(self.themes.iter().map(|item| {
-                                b(
-                                    &format!("theme:{}", item.id),
-                                    &item.name,
-                                    item.id == t.id,
-                                    cx,
-                                )
-                            }))),
-                    )
-                    .child(
-                        col()
-                            .p_4()
-                            .rounded(px(t.radius))
-                            .bg(rgb(t.card))
-                            .child("腾讯混元  ·  Hy-MT2 1.8B")
-                            .child(div().text_sm().child(self.model.clone()))
-                            .child(div().text_xs().child(self.location.clone()))
-                            .child(
-                                row()
-                                    .child(if self.busy {
-                                        b("cancel", "取消", true, cx)
-                                    } else {
-                                        b("prepare", "下载 / 校验共享模型", true, cx)
-                                    })
-                                    .child(b("engine:hy", "混元本地", self.hy, cx))
-                                    .child(b("engine:configured", "已配置服务", !self.hy, cx)),
-                            ),
-                    )
-                    .child(
-                        row()
-                            .child(b(
-                                "selection",
-                                if self.selection {
-                                    "划词助手 · 开"
-                                } else {
-                                    "划词助手 · 关"
-                                },
-                                self.selection,
-                                cx,
-                            ))
-                            .child(b(
-                                "shortcuts",
-                                if self.shortcuts {
-                                    "全局快捷键 · 开"
-                                } else {
-                                    "全局快捷键 · 关"
-                                },
-                                self.shortcuts,
-                                cx,
-                            )),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(rgb(t.accent))
-                            .child(self.tr(&self.status)),
-                    );
-            } else {
+            {
                 content = content.child(
                     row()
                         .child(div().flex_1().child(Input::new(&self.query)))
@@ -883,23 +804,14 @@ impl Render for Desktop {
         }
         let mut options = vec![];
         match self.menu.as_str() {
-            "theme" => {
-                for item in &self.themes {
-                    options.push(b(
-                        &format!("theme:{}", item.id),
-                        &item.name,
-                        item.id == t.id,
-                        cx,
-                    ))
-                }
-            }
             "tools" => {
-                options.push(b("tool:scroll", "连续滚动截图", false, cx));
-                options.push(b("panel:file:editor", "打开图片编辑", false, cx));
-                for (k, name) in &self.actions {
-                    if k != "local" {
-                        options.push(b(&format!("tool:{k}"), name, false, cx))
-                    }
+                for (key, label) in [
+                    ("tool:ocr", "截图识别"),
+                    ("panel:file:editor", "打开图片编辑"),
+                    ("tool:document", "文档文本翻译"),
+                    ("panel:open:glossary", "术语库"),
+                ] {
+                    options.push(b(key, label, false, cx));
                 }
             }
             "source" | "target" => {
@@ -908,14 +820,20 @@ impl Render for Desktop {
                 }
             }
             "engine" => {
-                options.push(b("engine:hy", "混元翻译 · 本地", self.hy, cx));
-                options.push(b("engine:configured", "桌面已配置服务", !self.hy, cx));
-                options.push(b("prepare", "下载 / 校验共享模型", false, cx))
+                for (id, label) in ENGINES {
+                    options.push(b(&format!("engine:{id}"), label, self.engine == id, cx));
+                }
+                options.push(b("panel:open:network", "网络代理", false, cx));
             }
             _ => {}
         }
-        let icon =
-            |name: &'static str| svg().path(name).text_color(rgb(t.ink)).size_4().flex_none();
+        let icon = |name: &'static str| {
+            svg()
+                .path(name)
+                .text_color(rgb(t.ink))
+                .size(px(18.))
+                .flex_none()
+        };
         let action = |key: &'static str, label: &str, cx: &mut Context<Self>| {
             let hint = self.tr(label);
             div()
@@ -928,9 +846,13 @@ impl Render for Desktop {
                 .rounded_md()
                 .cursor_pointer()
                 .text_color(rgb(t.ink))
-                .opacity(0.75)
+                .opacity(0.9)
                 .hover(|d| d.bg(rgb(t.line)).opacity(1.))
-                .child(icon(key.split(':').next().unwrap()))
+                .child(if key == "mic" && self.recording {
+                    icon("stop").text_color(rgb(0xd23535))
+                } else {
+                    icon(key.split(':').next().unwrap())
+                })
                 .tooltip(move |w, c| {
                     gpui_component::tooltip::Tooltip::new(hint.clone()).build(w, c)
                 })
@@ -960,7 +882,7 @@ impl Render for Desktop {
                 .hover(|d| d.opacity(0.88))
                 .child(
                     div()
-                        .font_weight(FontWeight::SEMIBOLD)
+                        .font_weight(FontWeight::NORMAL)
                         .child(self.tr(if self.busy { "取消" } else { "翻译" })),
                 )
                 .when(!self.busy && !wide, |d| {
@@ -1013,12 +935,9 @@ impl Render for Desktop {
                 row()
                     .justify_between()
                     .child(
-                        row().child(img(self.logo.clone()).size_8()).child(
-                            div()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_lg()
-                                .child("韩梅梅"),
-                        ),
+                        row()
+                            .child(b("section:history", "历史", false, cx))
+                            .child(b("section:book", "生词本", false, cx)),
                     )
                     .child(
                         row()
@@ -1030,9 +949,6 @@ impl Render for Desktop {
                                 |d| d.child(b("expand", "显示原文", true, cx)),
                             )
                             .child(b("menu:tools", "工具 ⌄", false, cx))
-                            .child(b("section:history", "历史", false, cx))
-                            .child(b("section:book", "生词本", false, cx))
-                            .child(b("menu:theme", "主题 ⌄", false, cx))
                             .child(b("section:settings", "设置", false, cx)),
                     ),
             )
@@ -1068,11 +984,14 @@ impl Render for Desktop {
                     )
                     .child(b(
                         "menu:engine",
-                        if self.hy {
-                            "混元翻译 · 本地 ⌄"
-                        } else {
-                            "已配置服务 ⌄"
-                        },
+                        &format!(
+                            "{} ⌄",
+                            ENGINES
+                                .iter()
+                                .find(|v| v.0 == self.engine)
+                                .unwrap_or(&ENGINES[0])
+                                .1
+                        ),
                         true,
                         cx,
                     )),
@@ -1115,6 +1034,15 @@ impl Render for Desktop {
                                                     .px_2()
                                                     .text_color(rgb(t.accent)),
                                             )
+                                            .child(action(
+                                                "mic",
+                                                if self.recording {
+                                                    "结束录音"
+                                                } else {
+                                                    "语音输入"
+                                                },
+                                                cx,
+                                            ))
                                             .child(action("join", "合并换行", cx))
                                             .child(action("clear", "清空", cx))
                                             .child(action("speak:in", "朗读", cx))
@@ -1283,7 +1211,7 @@ fn main() {
         assert_eq!(list.len(), 5);
         assert_eq!(list[0].id, "native");
         println!(
-            "Hanmeimei GPUI {}",
+            "韩梅梅 {}",
             option_env!("HANMEIMEI_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"))
         );
         return;
@@ -1303,6 +1231,7 @@ fn main() {
         .detach();
         cx.open_window(
             WindowOptions {
+                app_id: Some("hanmeimei-gpui".into()),
                 window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
                     None,
                     size(px(820.), px(670.)),
@@ -1321,6 +1250,7 @@ fn main() {
                 ..Default::default()
             },
             |w, c| {
+                w.set_window_title("韩梅梅");
                 let view = c.new(|cx| Desktop::new(w, cx));
                 c.new(|cx| Root::new(view, w, cx))
             },

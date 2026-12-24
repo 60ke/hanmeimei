@@ -132,30 +132,19 @@ def sections(host, page):
     kind, _, ident = page.partition(":")
     if kind == "advanced":
         for key, label in [
-            ("translation", "翻译服务"),
-            ("ocr", "图片识别"),
-            ("speech", "语音朗读"),
-            ("general", "文本与行为"),
-            ("keys", "全局快捷键"),
-            ("glossary", "术语库"),
-            ("plugins", "插件管理"),
-            ("backup", "备份与恢复"),
-            ("sync", "生词同步"),
-            ("network", "网络代理"),
-            ("retention", "历史记录"),
-            ("voice", "语音输入"),
-            ("wordbooks", "生词服务"),
-            ("webdav", "WebDAV 备份"),
-            ("languages", "常用语言"),
-            ("appearance", "窗口与启动"),
-            ("locale", "界面语言"),
-            ("selectionbar", "划词工具栏"),
-            ("typography", "字体与强调色"),
-            ("toolbar", "截图工具栏"),
-            ("effects", "截图与导出"),
+            ("translation", "自定义翻译服务"), ("network", "网络代理"),
+            ("voice", "语音输入"), ("speech", "语音朗读"),
+            ("general", "文本与行为"), ("keys", "全局快捷键"),
+            ("selectionbar", "划词工具栏"), ("glossary", "术语库"),
+            ("appearance", "窗口与启动"), ("typography", "字体与强调色"),
+            ("languages", "常用语言"), ("locale", "界面语言"),
+            ("ocr", "图片识别"), ("ocrlang", "识别语言"),
+            ("toolbar", "截图工具栏"), ("effects", "截图与导出"),
+            ("wordbooks", "生词服务"), ("sync", "生词同步"),
+            ("backup", "备份与恢复"), ("webdav", "WebDAV 备份"),
+            ("retention", "历史记录"), ("plugins", "插件管理"),
         ]:
             add(label, "open:" + key)
-        note = "服务和偏好会沿用当前用户的数据。"
     elif kind == "selectionfilter":
         for mode, label in [("deny", "排除下列应用"), ("allow", "仅在下列应用启用")]:
             add(label, "filter:" + mode, cfg.get("selection_filter", "deny") == mode)
@@ -266,6 +255,7 @@ def sections(host, page):
         ]:
             add(label, "proxy:" + code, cfg.get("proxy_mode", "system") == code)
         edit("代理地址", "proxy_url", cfg.get("proxy_url", ""))
+        note = "微软和 Google 翻译共用此设置。先输入代理地址，再点「手动代理」启用，例如 http://127.0.0.1:7890。"
         submit = "保存地址"
     elif kind == "ocrlang":
         edit("Tesseract 语言", "ocr_language", cfg.get("ocr_language", "chi_sim+eng"))
@@ -816,7 +806,13 @@ def change(host, page, cmd, f):
     elif action == "filter" and key in ("allow", "deny"):
         save(selection_filter=key)
     elif action == "proxy" and key in ("manual", "system", "direct"):
-        save(proxy_mode=key)
+        if key == "manual":
+            from network import opener
+            address = f.get("proxy_url", cfg.get("proxy_url", "")).strip()
+            opener(config={"proxy_mode": "manual", "proxy_url": address})
+            save(proxy_mode=key, proxy_url=address)
+        else:
+            save(proxy_mode=key)
     elif action == "use":
         if kind == "speech":
             from speech_cloud import settings
@@ -1010,7 +1006,11 @@ def change(host, page, cmd, f):
         elif kind == "selectionfilter":
             save(selection_apps=[i.strip() for i in f["apps"].split(",") if i.strip()])
         elif kind == "network":
-            save(proxy_url=f["proxy_url"])
+            address = f["proxy_url"].strip()
+            if address or cfg.get("proxy_mode") == "manual":
+                from network import opener
+                opener(config={"proxy_mode": "manual", "proxy_url": address})
+            save(proxy_url=address)
         elif kind == "voice":
             save(
                 voice_target=f.get("voice_target", "zh-CN"),

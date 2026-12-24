@@ -14,7 +14,7 @@ def opener(*extra, config=None):
     elif mode == 'manual':
         address = config.get('proxy_url', '').strip()
         url = urllib.parse.urlsplit(address)
-        if url.scheme not in ('http', 'https') or not url.hostname:
+        if url.scheme not in ('http', 'https') or not url.hostname or url.port == 0 or url.path not in ('', '/') or url.query or url.fragment or any(c.isspace() for c in address):
             raise ValueError('代理地址需要包含 http:// 或 https:// 和主机名')
         handlers.append(urllib.request.ProxyHandler({'https': address, 'http': address}))
         if config.get('proxy_auth'):

@@ -16,7 +16,18 @@ def capture(host):
 
         win_capture(path)
     else:
-        host.run(["spectacle", "-b", "-n", "-r", "-o", path])
+        if shutil.which("spectacle"):
+            host.run(["spectacle", "-i", "-b", "-n", "-r", "-o", path])
+        elif shutil.which("gnome-screenshot"):
+            host.run(["gnome-screenshot", "-a", "-f", path])
+        else:
+            raise ValueError("请安装 KDE Spectacle 或 gnome-screenshot，或选择图片翻译")
+        # Some compositors finish writing after the capture command exits.
+        for _ in range(25):
+            host.check()
+            if path.is_file() and path.stat().st_size:
+                break
+            time.sleep(0.06)
     if not path.is_file():
         raise ValueError("已取消截图")
     host.store.add_image(path, "screenshot")
@@ -47,7 +58,7 @@ def selected():
     raise ValueError("未检测到新的选区，请复制文字后粘贴翻译")
 
 
-def perform(host, key, stop=None):
+def perform(host, key, stop=None, *, inline=False):
     if key == "copy-selection":
         return dict(clipboard=selected(), status="已复制原文")
     if key == "scroll":
@@ -93,7 +104,7 @@ def perform(host, key, stop=None):
     if key == "voice":
         from voice_options import capture_target, process_text
 
-        target = capture_target(cfg) if sys.platform == "linux" else None
+        target = capture_target(cfg) if sys.platform == "linux" and not inline else None
         audio = Path(host.temp.name) / f"speech-{time.time_ns()}.wav"
         seconds = max(1, min(60, int(cfg.get("seconds", 6)))) if stop is None else 120
         host.send(status=f"正在录音 · 最长 {seconds} 秒")
@@ -141,8 +152,10 @@ def perform(host, key, stop=None):
                 ) as stream:
                     for _ in range(seconds * 10):
                         host.check()
+                        if stop is not None and stop.is_set():
+                            break
                         wav.writeframesraw(bytes(stream.read(1600)[0]))
-        host.send(status="正在识别语音…")
+        host.send(status="正在识别语音…", recording=False)
         model = cfg.get("whisper_path", str(tr.MODELS / "ggml-tiny.bin"))
         if sys.platform == "linux" and (
             cfg.get("asr_model") or not cfg.get("whisper_path")
@@ -166,6 +179,8 @@ def perform(host, key, stop=None):
         text = process_text(text, cfg)
         host.check()
         host.store.add("", text, "voice")
+        if inline:
+            return dict(draft=text, status="语音识别完成")
         output = cfg.get("voice_output", "preview")
         if target and output == "paste" and target == capture_target(cfg):
             node = target[1]
@@ -212,6 +227,7 @@ def perform(host, key, stop=None):
                 code.text for code in zxingcpp.read_barcodes(Image.open(path))
             )
         return dict(draft=text, status="识别完成")
+    host.send(status="正在识别截图文字…")
     text = host.ocr(path)
     if key in ("ocr", "ocr-copy"):
         event = (

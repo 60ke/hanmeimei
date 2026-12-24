@@ -22,10 +22,11 @@ target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(
     f"""[Desktop Entry]
 Type=Application
-Name=韩梅梅 GPUI
+Name=韩梅梅
 Comment=翻译、划词与截图识别
 Exec="{binary}"
 Icon={icon}
+StartupWMClass=hanmeimei-gpui
 Categories=Utility;
 Terminal=false
 X-Hanmeimei-GPUI=true

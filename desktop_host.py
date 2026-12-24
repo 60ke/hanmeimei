@@ -6,6 +6,7 @@ from contextlib import suppress
 from pathlib import Path
 from PIL import Image
 import translate as tr
+import desktop_online
 import desktop_preferences as prefs
 from desktop_model import Model, shared_helper, MODEL, ROOT
 from records import RecordStore
@@ -15,10 +16,30 @@ from theme_presets import PRESETS
 from translation_preferences import preprocess
 
 
+def system_ocr(path, cfg):
+    import shutil
+    exe = shutil.which("tesseract", path=tr.ENV["PATH"])
+    if not exe:
+        raise ValueError("未安装文字识别引擎，请安装 Tesseract 及中英文语言包，或在设置中选择图片识别服务")
+    env = tr.ENV if str(exe).startswith(str(tr.DEPS)) else os.environ
+    available = subprocess.check_output([exe, "--list-langs"], text=True, env=env).splitlines()
+    languages = [v for v in cfg.get("ocr_language", "chi_sim+eng").split("+") if v in available]
+    if not languages:
+        raise ValueError("未找到对应识别语言包，请安装 Tesseract 语言包或调整识别语言")
+    return subprocess.check_output([exe, str(path), "stdout", "-l", "+".join(languages),
+                                    "--psm", "6"], env=env, text=True, timeout=90).strip()
+
+
 def worker():
     request = json.load(sys.stdin)
     if request["action"] == "ocr":
-        return tr.recognize(Path(request["path"]))
+        path = Path(request["path"])
+        cfg = tr.prefs()
+        if sys.platform == "linux" and cfg.get("ocr_engine", "paddle") == "paddle":
+            import paddle_recognize as paddle
+            if not (paddle.ROOT / ".ocr-env/bin/python").is_file() or not paddle.DETECTOR.is_file():
+                return system_ocr(path, cfg)
+        return tr.recognize(path)
     return tr.translate(
         request["text"],
         request.get("source"),
@@ -36,6 +57,7 @@ class Host:
         self.lock = threading.RLock()
         self.busy = False
         self.cancelled = threading.Event()
+        self.dictation = None
         self.closed = False
         self.temp = tempfile.TemporaryDirectory(prefix="hanmeimei-")
         self.image = None
@@ -96,7 +118,7 @@ class Host:
                 selection=cfg.get("selection_enabled", False),
                 shortcuts=cfg.get("shortcuts_enabled", True),
                 theme=cfg.get("ui_preset", "native"),
-                engine=cfg.get("gpui_engine", "hy"),
+                engine=desktop_online.selected(cfg),
                 target=cfg.get("gpui_target", "auto"),
                 actions=list(tr.ACTIONS.items()),
                 languages=sorted(
@@ -271,7 +293,7 @@ class Host:
             self.send(**{a: enabled})
         elif a == "theme" and key in PRESETS:
             prefs.save(ui_preset=key, ui_theme="dark" if key == "focus" else "light")
-        elif a == "engine" and key in ("hy", "configured"):
+        elif a == "engine" and key in desktop_online.ENGINES:
             prefs.save(gpui_engine=key)
         elif a == "target":
             prefs.save(gpui_target=key)
@@ -313,6 +335,22 @@ class Host:
             self.start(
                 lambda: self.file(key, [Path(p) for p in r["paths"]]), "正在处理文件…"
             )
+        elif a == "dictate":
+            if self.dictation:
+                self.dictation.set()
+                self.send(recording=False, status="正在识别语音…")
+            elif not self.busy:
+                from desktop_tools import perform
+                self.dictation = threading.Event()
+
+                def record():
+                    try:
+                        self.send(recording=True)
+                        return perform(self, "voice", self.dictation, inline=True)
+                    finally:
+                        self.dictation = None
+
+                self.start(record, "正在录音，再次点击麦克风结束")
         elif a == "tool":
             self.tool(key)
 
@@ -331,7 +369,7 @@ class Host:
         r = r or {}
         target = r.get("target", cfg.get("gpui_target", "auto"))
         source = r.get("source", "auto")
-        engine = r.get("engine", cfg.get("gpui_engine", "hy"))
+        engine = r.get("engine", desktop_online.selected(cfg))
         kind = r.get("kind", "input-translation")
         additional = []
         alternate = cfg.get("secondary_target")
@@ -342,12 +380,12 @@ class Host:
             and alternate != "auto"
         ):
             target = alternate
-        if engine == "hy":
-            if source == "auto":
+        if engine in ("hy", "microsoft", "google"):
+            if source == "auto" and (engine == "hy" or target == "auto"):
                 source = infer(text)
             if target == "auto":
                 target = "en" if source.startswith("zh") else "zh-CN"
-            if target not in ("en", "zh-CN"):
+            if engine == "hy" and target not in ("en", "zh-CN"):
                 raise ValueError("混元仅支持中英文目标，请切换服务")
             content = preprocess(text, cfg)
             from glossary_terms import matching
@@ -357,10 +395,16 @@ class Host:
                 if cfg.get("glossary_enabled", True)
                 else {}
             )
-            value = self.model.translate(
-                content, target, self.send, terms=terms, check=self.check,
-                stream=r.get("action") == "translate",
-            )
+            stream = r.get("action") == "translate"
+            if engine == "hy":
+                value = self.model.translate(
+                    content, target, self.send, terms=terms, check=self.check, stream=stream,
+                )
+            else:
+                value = desktop_online.translate(
+                    engine, content, r.get("source", "auto"), target, cfg, terms,
+                    self.check, self.send if stream else None,
+                )
         else:
             from service_order import choices, enabled
 
@@ -718,7 +762,13 @@ class Host:
             self.present()
             self.send(invoke="tool:" + key)
             return
-        self.start(lambda: self.perform(key), "正在处理…")
+        def execute():
+            try:
+                return self.perform(key)
+            finally:
+                if key in ("shot", "ocr", "shot-copy", "ocr-copy"):
+                    self.present()
+        self.start(execute, "请选择截图区域" if key in ("shot", "ocr") else "正在处理…")
 
     def perform(self, key):
         from desktop_tools import perform

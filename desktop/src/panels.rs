@@ -51,6 +51,9 @@ impl Desktop {
             return;
         }
         if let Some(page) = cmd.strip_prefix("open:") {
+            if page == "advanced" {
+                send(json!({"action":"model"}));
+            }
             send(json!({"action":"panel","value":page}));
             return;
         }
@@ -59,7 +62,7 @@ impl Desktop {
             return;
         }
         let mut fields = serde_json::Map::new();
-        if matches!(cmd, "submit" | "check") {
+        if matches!(cmd, "submit" | "check" | "proxy:manual") {
             for (_, key, input) in &self.panel.fields {
                 fields.insert(key.clone(), json!(input.read(c).value().to_string()));
             }
@@ -139,19 +142,18 @@ impl Desktop {
             "eudic" => "欧路词典",
             "anki" => "AnkiConnect",
             "restore" => "恢复备份",
-            _ => "高级设置",
+            _ => "设置",
         };
         let b = |k: &str, l: &str, h: bool, c: &mut Context<Self>| self.button(k, l, h, c);
         let mut body = col()
-            .id("panel-body")
-            .overflow_y_scroll()
+            .id(SharedString::from(format!("panel-body-{}", p.id)))
             .flex_1()
             .min_h_0()
             .p_4()
             .bg(rgb(t.card))
             .rounded(px(t.radius))
             .when(!p.note.is_empty(), |d| {
-                d.child(div().text_sm().child(p.note.clone()))
+                d.child(div().text_sm().child(self.tr(&p.note)))
             });
         let advanced = p.id == "advanced";
         let columns = if advanced || p.buttons.len() >= 6 {
@@ -160,19 +162,26 @@ impl Desktop {
             1
         };
         if advanced {
-            body = body.gap_2();
+            body = body.gap_2().child(self.preferences_header(c));
         }
         let mut i = 0;
         while i < p.buttons.len() {
             if advanced && i % 4 == 0 {
-                let group = ["翻译与输入", "阅读与扩展", "数据与设备", "关联与偏好"]
-                    .get(i / 4)
-                    .unwrap_or(&"其他");
+                let group = [
+                    "翻译与输入",
+                    "阅读与快捷键",
+                    "外观与窗口",
+                    "截图与识别",
+                    "生词与数据",
+                    "扩展",
+                ]
+                .get(i / 4)
+                .unwrap_or(&"其他");
                 body = body.child(
                     div()
                         .mt_1()
                         .text_sm()
-                        .font_weight(FontWeight::SEMIBOLD)
+                        .font_weight(FontWeight::NORMAL)
                         .text_color(rgb(t.accent))
                         .child(*group),
                 );
@@ -262,30 +271,29 @@ impl Desktop {
             .child(
                 row()
                     .justify_between()
-                    .child(b(
-                        match p.id.split(':').next().unwrap_or_default() {
-                            "advanced" => "section:settings",
-                            "term" => "panel:open:glossary",
-                            "key" => "panel:open:keys",
-                            "plugin" | "pluginsettings" => "panel:open:plugins",
-                            "remote" => "panel:open:sync",
-                            "voiceout" => "panel:open:speech",
-                            "ocrlang" => "panel:open:ocr",
-                            "edit" | "create" | "new" => "panel:open:translation",
-                            _ => "panel:open:advanced",
-                        },
-                        "‹ 设置",
-                        false,
-                        c,
-                    ))
-                    .child(
-                        div()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(self.tr(title)),
-                    )
-                    .child(b("section:", "返回翻译", false, c)),
+                    .when(!advanced, |d| {
+                        d.child(b(
+                            match p.id.split(':').next().unwrap_or_default() {
+                                "term" => "panel:open:glossary",
+                                "key" => "panel:open:keys",
+                                "plugin" | "pluginsettings" => "panel:open:plugins",
+                                "remote" => "panel:open:sync",
+                                "voiceout" => "panel:open:speech",
+                                "ocrlang" => "panel:open:ocr",
+                                "edit" | "create" | "new" => "panel:open:translation",
+                                _ => "panel:open:advanced",
+                            },
+                            "‹ 设置",
+                            false,
+                            c,
+                        ))
+                    })
+                    .when(advanced, |d| d.child(b("section:", "‹ 返回翻译", false, c)))
+                    .child(div().font_weight(FontWeight::NORMAL).child(self.tr(title)))
+                    .when(!advanced, |d| d.child(b("section:", "返回翻译", false, c)))
+                    .when(advanced, |d| d.child(div().w_24())),
             )
-            .child(body)
+            .child(body.overflow_y_scrollbar())
             .child(
                 div()
                     .text_sm()

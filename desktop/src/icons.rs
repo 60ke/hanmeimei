@@ -6,6 +6,10 @@ pub struct Icons;
 impl AssetSource for Icons {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         let strokes = match path {
+            "mic" => {
+                "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M9 22h6"
+            }
+            "stop" => "M5 5h14v14H5z M8 8h8v8H8z M11 11h2v2h-2z",
             "speak" => "M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q6 7 0 14",
             "copy" => "M9 9h12v12H9z M5 15H3V3h12v2",
             "clear" => "M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7",
