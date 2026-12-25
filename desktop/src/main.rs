@@ -443,7 +443,11 @@ impl Desktop {
                 self.result.clear();
                 self.progress = None;
             }
-            w.activate_window()
+            if self.ocr {
+                popup::present_capture(w, cx, false);
+            } else {
+                w.activate_window();
+            }
         }
         if let Some(enabled) = v["shortcuts"].as_bool() {
             self.shortcuts = enabled;

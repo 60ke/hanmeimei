@@ -1,5 +1,28 @@
 use super::*;
 
+pub(super) fn present_capture(w: &Window, _cx: &App, _popup: bool) {
+    w.activate_window();
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WAYLAND_DISPLAY").is_some()
+        && std::env::var("XDG_CURRENT_DESKTOP")
+            .unwrap_or_default()
+            .split(':')
+            .any(|d| d.eq_ignore_ascii_case("KDE"))
+    {
+        w.spawn(_cx, async move |cx| {
+            Timer::after(std::time::Duration::from_millis(200)).await;
+            if let Ok(false) = cx.update(|w, _| w.is_window_active()) {
+                std::thread::spawn(move || {
+                    if let Err(e) = backend::restore_capture(_popup) {
+                        eprintln!("KWin capture activation: {e:#}");
+                    }
+                });
+            }
+        })
+        .detach();
+    }
+}
+
 struct Screenshot {
     desktop: Entity<Desktop>,
     main: AnyWindowHandle,
@@ -90,7 +113,10 @@ impl Desktop {
                         c.notify()
                     });
                     if existing.is_none() {
-                        send(json!({"action":"place_capture"}));
+                        let _ = handle.update(c, |_, w, cx| {
+                            w.on_next_frame(|w, cx| present_capture(w, cx, true));
+                            cx.notify();
+                        });
                     }
                 }
                 Err(_) => {

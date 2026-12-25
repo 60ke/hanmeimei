@@ -250,3 +250,44 @@ fn keys() -> Result<()> {
     }
     Ok(())
 }
+
+// A Wayland activation request can turn into a taskbar alert after Spectacle
+// takes focus. Restore only our requested result, never change global rules.
+pub(crate) fn restore_capture(popup: bool) -> Result<()> {
+    use std::io::Write;
+    let dir = std::env::var_os("XDG_RUNTIME_DIR").context("missing runtime dir")?;
+    let mut script = tempfile::Builder::new().suffix(".js").tempfile_in(dir)?;
+    let pid = std::process::id();
+    let title = if popup {
+        "韩梅梅 · 截图翻译"
+    } else {
+        "韩梅梅"
+    };
+    writeln!(
+        script,
+        r#"
+        const result = workspace.windowList().find(w =>
+            w.pid === {pid} && w.caption === "{title}");
+        if (result && !result.active && (result.minimized || result.demandsAttention)) {{
+            result.minimized = false;
+            workspace.activeWindow = result;
+        }}"#
+    )?;
+    let bus = Connection::session()?;
+    let scripting = Proxy::new(&bus, "org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")?;
+    let path = script.path().to_str().context("invalid runtime path")?;
+    let id: i32 = scripting.call("loadScript", &(path, path))?;
+    ensure!(id >= 0, "KWin rejected activation script");
+    let run = (|| -> Result<()> {
+        let proxy = Proxy::new(
+            &bus,
+            "org.kde.KWin",
+            format!("/Scripting/Script{id}"),
+            "org.kde.kwin.Script",
+        )?;
+        let _: () = proxy.call("run", &())?;
+        Ok(())
+    })();
+    let _: bool = scripting.call("unloadScript", &(path,))?;
+    run
+}

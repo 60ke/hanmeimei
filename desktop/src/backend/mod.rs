@@ -14,6 +14,8 @@ use std::{
 mod helpers;
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "linux")]
+pub(crate) use linux::restore_capture;
 mod media;
 mod model;
 mod picture;
