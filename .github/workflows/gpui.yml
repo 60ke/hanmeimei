@@ -41,6 +41,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-x11-dev libxkbcommon-dev libfontconfig1-dev libwayland-dev libwayland-bin libxcb1-dev libssl-dev libasound2-dev libx11-dev cmake clang libclang-dev rpm cpio squashfs-tools desktop-file-utils
+      # CTranslate2 and sherpa-onnx use /MT. Keep host proc macros separate.
+      - name: Match Windows native libraries' static runtime
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          echo "CARGO_BUILD_TARGET=x86_64-pc-windows-msvc" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
+          echo "LLAMA_STATIC_CRT=1" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop
@@ -58,7 +66,7 @@ jobs:
           ext=tar.gz
           if [ "$RUNNER_OS" = Windows ]; then ext=zip; suffix=.exe; fi
           file="dist/hanmeimei-$RUNNER_OS-${{ matrix.arch }}.$ext"
-          bash packaging/native-archive.sh "$file" "desktop/target/release/hanmeimei-desktop$suffix"
+          bash packaging/native-archive.sh "$file" "desktop/target/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}release/hanmeimei-desktop$suffix"
       - name: Package and test Linux DEB, RPM and AppImage
         if: runner.os == 'Linux'
         env:
